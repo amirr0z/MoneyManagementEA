@@ -86,7 +86,7 @@ class CMMPanel
       // CRITICAL EDITABLE PROPERTIES
       //--------------------------------------------------------------
       ObjectSetInteger(0, name, OBJPROP_READONLY, false);
-      ObjectSetInteger(0, name, OBJPROP_SELECTABLE, true);
+      ObjectSetInteger(0, name, OBJPROP_SELECTABLE, false);
       ObjectSetInteger(0, name, OBJPROP_SELECTED, false);
       ObjectSetInteger(0, name, OBJPROP_HIDDEN, true);
       //--------------------------------------------------------------
@@ -158,17 +158,13 @@ class CMMPanel
                      const string value)
    {
       if (ObjectFind(0, name) < 0)
-      {
          return;
-      }
       ObjectSetString(0, name, OBJPROP_TEXT, value);
    }
    string GetEditValue(const string name) const
    {
       if (ObjectFind(0, name) < 0)
-      {
          return "";
-      }
       return ObjectGetString(0, name, OBJPROP_TEXT);
    }
    //=================================================================

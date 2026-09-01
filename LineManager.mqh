@@ -12,18 +12,14 @@ class CMMLineManager
    {
       return StringFind(name, MMEA_PREFIX) == 0;
    }
-   bool CreateLine(const string name,
-                   const double price,
-                   const color lineColor)
+   bool CreateLine(const string name, const double price, const color lineColor)
    {
       if (ObjectFind(0, name) >= 0)
-      {
          ObjectDelete(0, name);
-      }
+
       if (!ObjectCreate(0, name, OBJ_HLINE, 0, 0, price))
-      {
          return false;
-      }
+
       ObjectSetInteger(0, name, OBJPROP_COLOR, lineColor);
       ObjectSetInteger(0, name, OBJPROP_STYLE, InpLineStyle);
       ObjectSetInteger(0, name, OBJPROP_WIDTH, InpLineWidth);

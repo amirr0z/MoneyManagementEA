@@ -46,19 +46,16 @@ class CMMOrderManager
           OrderGetInteger(ORDER_TYPE);
       return symbol == _Symbol && magic == m_magic && IsPendingType(type);
    }
-   bool ExecuteMarket(const CMMTradeSetup &setup,
-                      string &message)
+   bool ExecuteMarket(const CMMTradeSetup &setup, string &message)
    {
       ResetLastError();
       bool result = false;
+
       if (setup.Direction == MMEA_DIRECTION_BUY)
-      {
          result = m_trade.Buy(setup.Lots, _Symbol, 0.0, setup.ActualSL, setup.ActualTP, "MMEA");
-      }
       else
-      {
          result = m_trade.Sell(setup.Lots, _Symbol, 0.0, setup.ActualSL, setup.ActualTP, "MMEA");
-      }
+
       if (!result)
       {
          message = "Market order failed: " + IntegerToString((int)m_trade.ResultRetcode()) + " - " + m_trade.ResultRetcodeDescription();
@@ -67,8 +64,7 @@ class CMMOrderManager
       message = setup.Direction == MMEA_DIRECTION_BUY ? "BUY executed." : "SELL executed.";
       return true;
    }
-   bool ExecutePending(const CMMTradeSetup &setup,
-                       string &message)
+   bool ExecutePending(const CMMTradeSetup &setup, string &message)
    {
       ResetLastError();
       bool result = false;
@@ -118,9 +114,7 @@ class CMMOrderManager
       uint code = m_trade.ResultRetcode();
       return code == TRADE_RETCODE_INVALID_PRICE || code == TRADE_RETCODE_INVALID_STOPS || code == TRADE_RETCODE_PRICE_OFF || code == TRADE_RETCODE_REQUOTE || code == TRADE_RETCODE_PRICE_CHANGED;
    }
-   bool Execute(const CMMTradeSetup &setup,
-                const bool instantFallback,
-                string &message)
+   bool Execute(const CMMTradeSetup &setup, const bool instantFallback, string &message)
    {
       if (!setup.Valid)
       {
