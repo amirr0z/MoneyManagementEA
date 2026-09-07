@@ -10,6 +10,16 @@ enum ENUM_MMEA_SPREAD_MODE
    MMEA_SPREAD_AUTO = 2
 };
 //====================================================================
+// Panel position
+//====================================================================
+enum ENUM_MMEA_PANEL_CORNER
+{
+   MMEA_PANEL_UPPER_LEFT = 0,
+   MMEA_PANEL_UPPER_RIGHT,
+   MMEA_PANEL_LOWER_LEFT,
+   MMEA_PANEL_LOWER_RIGHT
+};
+//====================================================================
 // Setup direction
 //====================================================================
 enum ENUM_MMEA_SETUP_DIRECTION
@@ -35,14 +45,15 @@ input color InpEntryColor = clrDodgerBlue;
 input int InpLineWidth = 2;
 input ENUM_LINE_STYLE InpLineStyle = STYLE_SOLID;
 input group "========== Panel ==========";
+input ENUM_MMEA_PANEL_CORNER InpPanelCorner = MMEA_PANEL_UPPER_LEFT;
 input double InpUIScale = 1.0;
 input color InpPanelBackgroundColor = clrBlack;
 input color InpPanelBorderColor = clrDimGray;
 input color InpPanelTextColor = clrWhite;
-input color InpButtonBackgroundColor = clrDimGray;
+input color InpButtonBackgroundColor = C'62,62,62';
 input color InpButtonTextColor = clrWhite;
-input color InpEditBackgroundColor = clrWhite;
-input color InpEditTextColor = clrBlack;
+input color InpEditBackgroundColor = DimGray;
+input color InpEditTextColor = clrWhite;
 //====================================================================
 // Object prefix
 //====================================================================
@@ -61,9 +72,8 @@ input color InpEditTextColor = clrBlack;
 #define MMEA_CLOSE_PEND_BUTTON MMEA_PREFIX "CLOSE_PENDING"
 #define MMEA_LOTS_INFO MMEA_PREFIX "LOTS_INFO"
 #define MMEA_SPREAD_INFO MMEA_PREFIX "SPREAD_INFO"
-#define MMEA_TYPE_INFO MMEA_PREFIX "TYPE_INFO"
-#define MMEA_TP_INFO MMEA_PREFIX "TP_INFO"
 #define MMEA_STATUS_INFO MMEA_PREFIX "STATUS_INFO"
 #define MMEA_SL_LINE MMEA_PREFIX "SL_LINE"
 #define MMEA_ENTRY_LINE MMEA_PREFIX "ENTRY_LINE"
+#define MMEA_SECTION_LINE MMEA_PREFIX "SESCTION_LINE"
 #endif

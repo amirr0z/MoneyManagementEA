@@ -1,9 +1,8 @@
 //+------------------------------------------------------------------+
 //|                                      MoneyManagementEA.mq5        |
-//|                    Manual Risk-Based Order Manager               |
 //+------------------------------------------------------------------+
 #property strict
-#property version "1.10"
+#property version "2.0"
 #include "Config.mqh"
 #include "LineManager.mqh"
 #include "OrderManager.mqh"
@@ -14,7 +13,7 @@
 #include "TradeSetup.mqh"
 
 //====================================================================
-// Main EA class
+// Main EA
 //====================================================================
 class CMoneyManagementEA
 {
@@ -30,9 +29,9 @@ class CMoneyManagementEA
    bool m_initialized;
 
  private:
-   //-----------------------------------------------------------------
+   //=================================================================
    // Read Risk %
-   //-----------------------------------------------------------------
+   //=================================================================
    bool ReadRisk()
    {
       string text = m_panel.GetEditValue(MMEA_RISK_EDIT);
@@ -43,15 +42,12 @@ class CMoneyManagementEA
          return false;
       }
       m_risk.SetRiskPercent(value);
-      //--------------------------------------------------------------
-      // Normalize displayed value.
-      //--------------------------------------------------------------
       m_panel.SetEditValue(MMEA_RISK_EDIT, DoubleToString(value, 2));
       return true;
    }
-   //-----------------------------------------------------------------
+   //=================================================================
    // Read TP R:R
-   //-----------------------------------------------------------------
+   //=================================================================
    bool ReadRR()
    {
       string text = m_panel.GetEditValue(MMEA_RR_EDIT);
@@ -62,17 +58,22 @@ class CMoneyManagementEA
          return false;
       }
       m_analyzer.SetTPRR(value);
-      //--------------------------------------------------------------
-      // Normalize displayed value.
-      //--------------------------------------------------------------
       m_panel.SetEditValue(MMEA_RR_EDIT, DoubleToString(value, 2));
       return true;
    }
-   //-----------------------------------------------------------------
-   // Refresh setup information
-   //-----------------------------------------------------------------
+   //=================================================================
+   // Refresh
+   //=================================================================
    void RefreshSetup()
    {
+      //--------------------------------------------------------------
+      // Live line descriptions
+      //--------------------------------------------------------------
+      double currentPrice = (m_price.Bid() + m_price.Ask()) / 2.0;
+      m_lines.UpdateDescriptions(currentPrice);
+      //--------------------------------------------------------------
+      // Build setup
+      //--------------------------------------------------------------
       if (m_analyzer.Build(m_setup))
       {
          m_status = "Ready to execute.";
@@ -81,15 +82,20 @@ class CMoneyManagementEA
       {
          m_status = m_setup.Error;
       }
+      //--------------------------------------------------------------
+      // Panel
+      //--------------------------------------------------------------
       m_panel.Update(m_setup, m_status);
    }
-   //-----------------------------------------------------------------
+   //=================================================================
    // Create SL
-   //-----------------------------------------------------------------
+   //=================================================================
    void CreateSL()
    {
       if (m_lines.HasSL())
       {
+         if (m_lines.HasEntry())
+            m_lines.DeleteEntry();
          m_lines.DeleteSL();
          m_status = "SL line removed.";
          RefreshSetup();
@@ -104,7 +110,7 @@ class CMoneyManagementEA
          return;
       }
       double market = (bid + ask) / 2.0;
-      double distance = MathMax(market * 0.002, 100.0 * m_price.Point());
+      double distance = MathMax(market * 0.0002, 100.0 * m_price.Point());
       double sl = m_price.Normalize(market - distance);
       if (m_lines.CreateSL(sl))
       {
@@ -116,9 +122,9 @@ class CMoneyManagementEA
       }
       RefreshSetup();
    }
-   //-----------------------------------------------------------------
+   //=================================================================
    // Create Entry
-   //-----------------------------------------------------------------
+   //=================================================================
    void CreateEntry()
    {
       if (m_lines.HasEntry())
@@ -165,13 +171,13 @@ class CMoneyManagementEA
       }
       RefreshSetup();
    }
-   //-----------------------------------------------------------------
+   //=================================================================
    // Execute
-   //-----------------------------------------------------------------
+   //=================================================================
    void Execute()
    {
       //--------------------------------------------------------------
-      // Read current panel values.
+      // Read current panel values
       //--------------------------------------------------------------
       if (!ReadRisk())
       {
@@ -184,7 +190,7 @@ class CMoneyManagementEA
          return;
       }
       //--------------------------------------------------------------
-      // Build final setup.
+      // Build
       //--------------------------------------------------------------
       if (!m_analyzer.Build(m_setup))
       {
@@ -193,11 +199,19 @@ class CMoneyManagementEA
          return;
       }
       //--------------------------------------------------------------
-      // This is the ONLY place where an order can be executed.
+      // Execute ONLY here.
       //--------------------------------------------------------------
       string message;
       bool success = m_orders.Execute(m_setup, InpExecuteInstantIfEntryTooClose, message);
-      m_status = message;
+      if (success)
+      {
+         m_status = message;
+         m_lines.DeleteTradingLines();
+      }
+      else
+      {
+         m_status = message;
+      }
       m_panel.Update(m_setup, m_status);
    }
 
@@ -207,9 +221,9 @@ class CMoneyManagementEA
       m_status = "Initializing...";
       m_initialized = false;
    }
-   //-----------------------------------------------------------------
+   //=================================================================
    // Initialize
-   //-----------------------------------------------------------------
+   //=================================================================
    bool Initialize()
    {
       if (!m_price.Initialize())
@@ -218,20 +232,23 @@ class CMoneyManagementEA
          return false;
       }
       //--------------------------------------------------------------
-      // Default values
+      // Defaults
       //--------------------------------------------------------------
       m_risk.SetRiskPercent(0.5);
       m_analyzer.Initialize(m_lines, m_price, m_risk);
       m_analyzer.SetTPRR(1.0);
       //--------------------------------------------------------------
-      // Order manager
+      // Orders
       //--------------------------------------------------------------
       m_orders.Initialize(InpMagicNumber, InpDeviationPoints);
       //--------------------------------------------------------------
-      // Chart events
+      // Chart events & Properties
       //--------------------------------------------------------------
       ChartSetInteger(0, CHART_EVENT_OBJECT_CREATE, true);
       ChartSetInteger(0, CHART_EVENT_OBJECT_DELETE, true);
+      ChartSetInteger(0, CHART_SHOW_OBJECT_DESCR, true);
+      ChartSetInteger(0, CHART_SHOW_ASK_LINE, true);
+      ChartSetInteger(0, CHART_SHOW_BID_LINE, true);
       //--------------------------------------------------------------
       // Panel
       //--------------------------------------------------------------
@@ -245,51 +262,49 @@ class CMoneyManagementEA
       RefreshSetup();
       return true;
    }
-   //-----------------------------------------------------------------
+   //=================================================================
    // Deinitialize
-   //-----------------------------------------------------------------
+   //=================================================================
    void Deinitialize()
    {
       EventKillTimer();
       //--------------------------------------------------------------
-      // Delete ONLY objects owned by this EA.
+      // ONLY delete objects belonging to this EA.
       //--------------------------------------------------------------
       m_lines.DeleteOwnedObjects();
       m_initialized = false;
    }
-   //-----------------------------------------------------------------
+   //=================================================================
    // Tick
-   //-----------------------------------------------------------------
+   //=================================================================
    void Tick()
    {
       if (!m_initialized)
          return;
       //--------------------------------------------------------------
-      // IMPORTANT:
-      //
-      // Tick NEVER executes an order.
+      // Tick only updates the live calculation and line descriptions.
       //--------------------------------------------------------------
       RefreshSetup();
    }
-   //-----------------------------------------------------------------
+   //=================================================================
    // Timer
-   //-----------------------------------------------------------------
+   //=================================================================
    void Timer()
    {
       if (!m_initialized)
          return;
       RefreshSetup();
    }
-   //-----------------------------------------------------------------
+   //=================================================================
    // Chart event
-   //-----------------------------------------------------------------
+   //=================================================================
    void ChartEvent(const int id,
                    const long &lparam,
                    const double &dparam,
                    const string &sparam)
    {
       //--------------------------------------------------------------
-      // Lines moved
+      // Line moved
       //--------------------------------------------------------------
       if (id == CHARTEVENT_OBJECT_DRAG || id == CHARTEVENT_OBJECT_CHANGE)
       {
@@ -301,7 +316,7 @@ class CMoneyManagementEA
          }
       }
       //--------------------------------------------------------------
-      // Lines deleted
+      // Line deleted
       //--------------------------------------------------------------
       if (id == CHARTEVENT_OBJECT_DELETE)
       {
@@ -313,9 +328,7 @@ class CMoneyManagementEA
          }
       }
       //--------------------------------------------------------------
-      // EDIT BOX FINISHED
-      //
-      // This is important for Risk % and TP R:R.
+      // Edit finished
       //--------------------------------------------------------------
       if (id == CHARTEVENT_OBJECT_ENDEDIT)
       {
@@ -339,7 +352,7 @@ class CMoneyManagementEA
          }
       }
       //--------------------------------------------------------------
-      // Button events
+      // Buttons
       //--------------------------------------------------------------
       if (id != CHARTEVENT_OBJECT_CLICK)
          return;
@@ -392,7 +405,7 @@ class CMoneyManagementEA
          RefreshSetup();
       }
       //--------------------------------------------------------------
-      // Release button state
+      // Release button
       //--------------------------------------------------------------
       if (ObjectFind(0, sparam) >= 0)
       {
@@ -405,13 +418,13 @@ class CMoneyManagementEA
 //====================================================================
 CMoneyManagementEA g_ea;
 //====================================================================
-// MT5 EVENTS
+// MT5 events
 //====================================================================
 int OnInit()
 {
    Print("==========================================");
    Print("Money Management EA");
-   Print("Version 1.10");
+   Print("Version 1.20");
    Print("==========================================");
    if (!g_ea.Initialize())
       return INIT_FAILED;

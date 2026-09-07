@@ -9,9 +9,56 @@
 class CMMPanel
 {
  private:
+   int m_width, m_height,
+       m_gap, m_mini_gap, m_tiny_gap,
+       m_width_quarter, m_width_half,
+       m_height_fifth,
+       m_x_0, m_y_0,
+       r1_x, r2_x, r3_x, r4_x,
+       r1_y, r2_y, r3_y, r4_y, r5_y;
+
    int Scale(const int value) const
    {
       return (int)MathRound(value * InpUIScale);
+   }
+   ENUM_BASE_CORNER BaseCorner() const
+   {
+      switch (InpPanelCorner)
+      {
+      case MMEA_PANEL_UPPER_LEFT:
+         return CORNER_LEFT_UPPER;
+      case MMEA_PANEL_UPPER_RIGHT:
+         return CORNER_RIGHT_UPPER;
+      case MMEA_PANEL_LOWER_LEFT:
+         return CORNER_LEFT_LOWER;
+      case MMEA_PANEL_LOWER_RIGHT:
+         return CORNER_RIGHT_LOWER;
+      }
+      return CORNER_LEFT_UPPER;
+   }
+   int X(const int value) const
+   {
+      if (InpPanelCorner == MMEA_PANEL_UPPER_RIGHT || InpPanelCorner == MMEA_PANEL_LOWER_RIGHT)
+      {
+         return Scale(m_x_0 - value);
+      }
+      return Scale(m_x_0 + value);
+   }
+   int Y(const int value) const
+   {
+      if (InpPanelCorner == MMEA_PANEL_LOWER_LEFT || InpPanelCorner == MMEA_PANEL_LOWER_RIGHT)
+      {
+         return Scale(m_y_0 - value);
+      }
+      return Scale(m_y_0 + value);
+   }
+   void ApplyPosition(const string name,
+                      const int x,
+                      const int y)
+   {
+      ObjectSetInteger(0, name, OBJPROP_CORNER, BaseCorner());
+      ObjectSetInteger(0, name, OBJPROP_XDISTANCE, X(x));
+      ObjectSetInteger(0, name, OBJPROP_YDISTANCE, Y(y));
    }
    void CreateLabel(const string name,
                     const string text,
@@ -20,14 +67,31 @@ class CMMPanel
                     const int fontSize = 9)
    {
       ObjectCreate(0, name, OBJ_LABEL, 0, 0, 0);
-      ObjectSetInteger(0, name, OBJPROP_CORNER, CORNER_LEFT_UPPER);
-      ObjectSetInteger(0, name, OBJPROP_XDISTANCE, Scale(x));
-      ObjectSetInteger(0, name, OBJPROP_YDISTANCE, Scale(y));
+      ApplyPosition(name, x, y);
       ObjectSetString(0, name, OBJPROP_TEXT, text);
       ObjectSetInteger(0, name, OBJPROP_COLOR, InpPanelTextColor);
       ObjectSetInteger(0, name, OBJPROP_FONTSIZE, Scale(fontSize));
       ObjectSetInteger(0, name, OBJPROP_SELECTABLE, false);
       ObjectSetInteger(0, name, OBJPROP_HIDDEN, true);
+   }
+   void CreateSectionLine(const string name,
+                          const int x,
+                          const int y,
+                          const int width,
+                          const color lineColor = clrDimGray)
+   {
+      ObjectCreate(0, name, OBJ_RECTANGLE_LABEL, 0, 0, 0);
+      ApplyPosition(name, x, y);
+      ObjectSetInteger(0, name, OBJPROP_XSIZE, Scale(width));
+      ObjectSetInteger(0, name, OBJPROP_YSIZE, Scale(1));
+      ObjectSetInteger(0, name, OBJPROP_BGCOLOR, lineColor);
+      ObjectSetInteger(0, name, OBJPROP_BORDER_COLOR, lineColor);
+      ObjectSetInteger(0, name, OBJPROP_BORDER_TYPE, BORDER_SUNKEN);
+      // ObjectSetInteger(0, name, OBJPROP_STYLE, STYLE_DOT);
+      ObjectSetInteger(0, name, OBJPROP_SELECTABLE, false);
+      ObjectSetInteger(0, name, OBJPROP_HIDDEN, true);
+      ObjectSetInteger(0, name, OBJPROP_ZORDER, 1);
+      ObjectSetInteger(0, name, OBJPROP_ZORDER, 100);
    }
    void CreateButton(const string name,
                      const string text,
@@ -37,9 +101,7 @@ class CMMPanel
                      const int height)
    {
       ObjectCreate(0, name, OBJ_BUTTON, 0, 0, 0);
-      ObjectSetInteger(0, name, OBJPROP_CORNER, CORNER_LEFT_UPPER);
-      ObjectSetInteger(0, name, OBJPROP_XDISTANCE, Scale(x));
-      ObjectSetInteger(0, name, OBJPROP_YDISTANCE, Scale(y));
+      ApplyPosition(name, x, y);
       ObjectSetInteger(0, name, OBJPROP_XSIZE, Scale(width));
       ObjectSetInteger(0, name, OBJPROP_YSIZE, Scale(height));
       ObjectSetString(0, name, OBJPROP_TEXT, text);
@@ -49,12 +111,8 @@ class CMMPanel
       ObjectSetInteger(0, name, OBJPROP_FONTSIZE, Scale(9));
       ObjectSetInteger(0, name, OBJPROP_SELECTABLE, false);
       ObjectSetInteger(0, name, OBJPROP_HIDDEN, true);
+      ObjectSetInteger(0, name, OBJPROP_ZORDER, 50);
    }
-   //=================================================================
-   // IMPORTANT:
-   //
-   // OBJ_EDIT is explicitly made editable.
-   //=================================================================
    void CreateEdit(const string name,
                    const string text,
                    const int x,
@@ -63,99 +121,113 @@ class CMMPanel
                    const int height)
    {
       ObjectCreate(0, name, OBJ_EDIT, 0, 0, 0);
-      ObjectSetInteger(0, name, OBJPROP_CORNER, CORNER_LEFT_UPPER);
-      ObjectSetInteger(0, name, OBJPROP_XDISTANCE, Scale(x));
-      ObjectSetInteger(0, name, OBJPROP_YDISTANCE, Scale(y));
+      ApplyPosition(name, x, y);
       ObjectSetInteger(0, name, OBJPROP_XSIZE, Scale(width));
       ObjectSetInteger(0, name, OBJPROP_YSIZE, Scale(height));
-      //--------------------------------------------------------------
-      // Text
-      //--------------------------------------------------------------
       ObjectSetString(0, name, OBJPROP_TEXT, text);
-      //--------------------------------------------------------------
-      // Colors
-      //--------------------------------------------------------------
       ObjectSetInteger(0, name, OBJPROP_COLOR, InpEditTextColor);
       ObjectSetInteger(0, name, OBJPROP_BGCOLOR, InpEditBackgroundColor);
       ObjectSetInteger(0, name, OBJPROP_BORDER_COLOR, InpPanelBorderColor);
-      //--------------------------------------------------------------
-      // Font
-      //--------------------------------------------------------------
       ObjectSetInteger(0, name, OBJPROP_FONTSIZE, Scale(9));
+      ObjectSetInteger(0, name, OBJPROP_ALIGN, ALIGN_CENTER);
       //--------------------------------------------------------------
-      // CRITICAL EDITABLE PROPERTIES
+      // Editable
       //--------------------------------------------------------------
       ObjectSetInteger(0, name, OBJPROP_READONLY, false);
       ObjectSetInteger(0, name, OBJPROP_SELECTABLE, false);
       ObjectSetInteger(0, name, OBJPROP_SELECTED, false);
       ObjectSetInteger(0, name, OBJPROP_HIDDEN, true);
-      //--------------------------------------------------------------
-      // Put edit controls above the background and other objects.
-      //--------------------------------------------------------------
       ObjectSetInteger(0, name, OBJPROP_ZORDER, 100);
    }
 
  public:
-   void Create(const double risk,
-               const double rr)
+   CMMPanel()
+   {
+      m_width = 200;
+      m_height = 130;
+
+      m_gap = (int)MathFloor((double)m_width * 0.05);
+      m_mini_gap = (int)MathFloor((double)m_width * 0.02);
+      m_tiny_gap = (int)MathFloor((double)m_width * 0.01);
+
+      m_x_0 = m_gap;
+      m_y_0 = m_gap;
+
+      m_width_quarter = (int)MathFloor((m_width - 3 * m_mini_gap - 2 * m_gap) / 4);
+      m_width_half = m_width_quarter * 2 + m_mini_gap;
+
+      m_height_fifth = (int)MathFloor((m_height - m_mini_gap - 3 * m_gap - 3 * m_tiny_gap - MathCeil(Scale(1))) / 4.5);
+
+      r1_x = m_gap;
+      r2_x = r1_x + m_mini_gap + m_width_quarter;
+      r3_x = r2_x + m_mini_gap + m_width_quarter;
+      r4_x = r3_x + m_mini_gap + m_width_quarter;
+
+      r1_y = m_gap;
+      r2_y = r1_y + m_gap + m_height_fifth;
+      r3_y = r2_y + m_mini_gap + m_height_fifth;
+      r4_y = r3_y + m_gap + m_height_fifth;
+      r5_y = r4_y + 2 * m_tiny_gap + m_height_fifth;
+   }
+   void Create(const double risk, const double rr)
    {
       Destroy();
-      const int width = 350;
-      const int height = 225;
+      if (InpPanelCorner == MMEA_PANEL_UPPER_RIGHT || InpPanelCorner == MMEA_PANEL_LOWER_RIGHT)
+         m_x_0 = m_gap + m_width;
+      if (InpPanelCorner == MMEA_PANEL_LOWER_RIGHT || InpPanelCorner == MMEA_PANEL_LOWER_LEFT)
+         m_y_0 = m_gap + m_height;
       //--------------------------------------------------------------
       // Background
       //--------------------------------------------------------------
       ObjectCreate(0, MMEA_PANEL, OBJ_RECTANGLE_LABEL, 0, 0, 0);
-      ObjectSetInteger(0, MMEA_PANEL, OBJPROP_CORNER, CORNER_LEFT_UPPER);
-      ObjectSetInteger(0, MMEA_PANEL, OBJPROP_XDISTANCE, Scale(10));
-      ObjectSetInteger(0, MMEA_PANEL, OBJPROP_YDISTANCE, Scale(10));
-      ObjectSetInteger(0, MMEA_PANEL, OBJPROP_XSIZE, Scale(width));
-      ObjectSetInteger(0, MMEA_PANEL, OBJPROP_YSIZE, Scale(height));
+      ApplyPosition(MMEA_PANEL, 0, 0);
+      ObjectSetInteger(0, MMEA_PANEL, OBJPROP_XSIZE, Scale(m_width));
+      ObjectSetInteger(0, MMEA_PANEL, OBJPROP_YSIZE, Scale(m_height));
       ObjectSetInteger(0, MMEA_PANEL, OBJPROP_BGCOLOR, InpPanelBackgroundColor);
       ObjectSetInteger(0, MMEA_PANEL, OBJPROP_COLOR, InpPanelBorderColor);
+      ObjectSetInteger(0, MMEA_PANEL, OBJPROP_BORDER_TYPE, BORDER_FLAT);
       ObjectSetInteger(0, MMEA_PANEL, OBJPROP_SELECTABLE, false);
       ObjectSetInteger(0, MMEA_PANEL, OBJPROP_HIDDEN, true);
-      //--------------------------------------------------------------
-      // Title
-      //--------------------------------------------------------------
-      CreateLabel(MMEA_TITLE, "Money Management", 20, 17, 11);
+      ObjectSetInteger(0, MMEA_PANEL, OBJPROP_ZORDER, 0);
       //--------------------------------------------------------------
       // Risk
       //--------------------------------------------------------------
-      CreateLabel(MMEA_RISK_LABEL, "Risk %", 20, 48);
-      CreateEdit(MMEA_RISK_EDIT, DoubleToString(risk, 2), 75, 43, 75, 24);
+      CreateLabel(MMEA_RISK_LABEL, "Risk:", r1_x, r1_y + m_tiny_gap);
+      CreateEdit(MMEA_RISK_EDIT, DoubleToString(risk, 2), r2_x - m_mini_gap, r1_y, m_width_quarter, m_height_fifth);
       //--------------------------------------------------------------
-      // R:R
+      // TP R:R
       //--------------------------------------------------------------
-      CreateLabel(MMEA_RR_LABEL, "TP R:R", 170, 48);
-      CreateEdit(MMEA_RR_EDIT, DoubleToString(rr, 2), 225, 43, 75, 24);
+      CreateLabel(MMEA_RR_LABEL, "R:R:", r3_x + m_mini_gap, r1_y + m_tiny_gap);
+      CreateEdit(MMEA_RR_EDIT, DoubleToString(rr, 2), r4_x, r1_y, m_width_quarter, m_height_fifth);
       //--------------------------------------------------------------
       // Buttons
       //--------------------------------------------------------------
-      CreateButton(MMEA_SL_BUTTON, "SL", 20, 78, 70, 27);
-      CreateButton(MMEA_ENTRY_BUTTON, "ENTRY", 95, 78, 80, 27);
-      CreateButton(MMEA_EXECUTE_BUTTON, "EXECUTE", 180, 78, 90, 27);
-      CreateButton(MMEA_CLEAN_BUTTON, "CLEAN", 275, 78, 50, 27);
+      CreateButton(MMEA_SL_BUTTON, "SL", r1_x, r2_y, m_width_quarter, m_height_fifth);
+      CreateButton(MMEA_ENTRY_BUTTON, "ENT", r2_x, r2_y, m_width_quarter, m_height_fifth);
+      CreateButton(MMEA_EXECUTE_BUTTON, "WAITING", r3_x, r2_y, m_width_half, m_height_fifth);
       //--------------------------------------------------------------
-      // Position management
+      // Management
       //--------------------------------------------------------------
-      CreateButton(MMEA_CLOSE_POS_BUTTON, "CLOSE POSITIONS", 20, 112, 145, 27);
-      CreateButton(MMEA_CLOSE_PEND_BUTTON, "DELETE PENDING", 170, 112, 155, 27);
+      CreateButton(MMEA_CLEAN_BUTTON, "CLR", r1_x, r3_y, m_width_quarter, m_height_fifth);
+      CreateButton(MMEA_CLOSE_PEND_BUTTON, "DEL", r2_x, r3_y, m_width_quarter, m_height_fifth);
+      CreateButton(MMEA_CLOSE_POS_BUTTON, "CLOSE", r3_x, r3_y, m_width_half, m_height_fifth);
       //--------------------------------------------------------------
       // Information
       //--------------------------------------------------------------
-      CreateLabel(MMEA_LOTS_INFO, "Lots: -", 20, 148);
-      CreateLabel(MMEA_SPREAD_INFO, "Spread: -", 180, 148);
-      CreateLabel(MMEA_TYPE_INFO, "Type: WAITING", 20, 169);
-      CreateLabel(MMEA_TP_INFO, "TP: -", 180, 169);
-      CreateLabel(MMEA_STATUS_INFO, "Ready.", 20, 195);
+      CreateLabel(MMEA_LOTS_INFO, "Lots: -", r1_x, r4_y);
+      CreateLabel(MMEA_SPREAD_INFO, "Sprd: -", r3_x, r4_y);
+      //--------------------------------------------------------------
+      // Footer
+      //--------------------------------------------------------------
+      CreateSectionLine(MMEA_SECTION_LINE, 0, r5_y - m_tiny_gap, m_width, InpButtonBackgroundColor);
+      CreateLabel(MMEA_TITLE, "MMEA", r4_x, r5_y, 8);
+      CreateLabel(MMEA_STATUS_INFO, "Ready.", r1_x, r5_y, 8);
       ChartRedraw(0);
    }
    //=================================================================
    // Edit value
    //=================================================================
-   void SetEditValue(const string name,
-                     const string value)
+   void SetEditValue(const string name, const string value)
    {
       if (ObjectFind(0, name) < 0)
          return;
@@ -168,7 +240,18 @@ class CMMPanel
       return ObjectGetString(0, name, OBJPROP_TEXT);
    }
    //=================================================================
-   // Information labels
+   // Dynamic Execute button
+   //=================================================================
+   void SetExecuteText(const string text)
+   {
+      if (ObjectFind(0, MMEA_EXECUTE_BUTTON) < 0)
+      {
+         return;
+      }
+      ObjectSetString(0, MMEA_EXECUTE_BUTTON, OBJPROP_TEXT, text);
+   }
+   //=================================================================
+   // Generic info
    //=================================================================
    void SetInfo(const string name,
                 const string text)
@@ -178,6 +261,9 @@ class CMMPanel
          ObjectSetString(0, name, OBJPROP_TEXT, text);
       }
    }
+   //=================================================================
+   // Update panel
+   //=================================================================
    void Update(const CMMTradeSetup &setup,
                const string status)
    {
@@ -197,48 +283,36 @@ class CMMPanel
       //--------------------------------------------------------------
       // Spread
       //--------------------------------------------------------------
-      SetInfo(MMEA_SPREAD_INFO, "Spread: " + DoubleToString(setup.SpreadPoints, 1) + " pts");
+      SetInfo(MMEA_SPREAD_INFO, "Sprd: " + DoubleToString(setup.SpreadPoints, 1) + " pts");
       //--------------------------------------------------------------
-      // Order type
+      // Execute button
       //--------------------------------------------------------------
-      string typeText = "Type: ";
+      string executeText = "WAITING";
       switch (setup.OrderType)
       {
       case ORDER_TYPE_BUY:
-         typeText += "BUY";
+         executeText = "BUY";
          break;
       case ORDER_TYPE_SELL:
-         typeText += "SELL";
+         executeText = "SELL";
          break;
       case ORDER_TYPE_BUY_LIMIT:
-         typeText += "BUY LIMIT";
+         executeText = "BUY LIMIT";
          break;
       case ORDER_TYPE_SELL_LIMIT:
-         typeText += "SELL LIMIT";
+         executeText = "SELL LIMIT";
          break;
       case ORDER_TYPE_BUY_STOP:
-         typeText += "BUY STOP";
+         executeText = "BUY STOP";
          break;
       case ORDER_TYPE_SELL_STOP:
-         typeText += "SELL STOP";
+         executeText = "SELL STOP";
          break;
       default:
-         typeText += "WAITING";
+         executeText = "WAITING";
          break;
       }
-      SetInfo(MMEA_TYPE_INFO, typeText);
-      //--------------------------------------------------------------
-      // TP
-      //--------------------------------------------------------------
-      if (setup.TP > 0.0)
-      {
-         SetInfo(MMEA_TP_INFO, "TP: " + DoubleToString(setup.TP,
-                                                       (int)SymbolInfoInteger(_Symbol, SYMBOL_DIGITS)));
-      }
-      else
-      {
-         SetInfo(MMEA_TP_INFO, "TP: -");
-      }
+      SetExecuteText(executeText);
       //--------------------------------------------------------------
       // Status
       //--------------------------------------------------------------
@@ -246,7 +320,7 @@ class CMMPanel
       ChartRedraw(0);
    }
    //=================================================================
-   // Destroy panel
+   // Destroy
    //=================================================================
    void Destroy()
    {
@@ -265,9 +339,8 @@ class CMMPanel
           MMEA_CLOSE_PEND_BUTTON,
           MMEA_LOTS_INFO,
           MMEA_SPREAD_INFO,
-          MMEA_TYPE_INFO,
-          MMEA_TP_INFO,
-          MMEA_STATUS_INFO};
+          MMEA_STATUS_INFO,
+          MMEA_SECTION_LINE};
       int count = ArraySize(objects);
       for (int i = 0; i < count; i++)
       {

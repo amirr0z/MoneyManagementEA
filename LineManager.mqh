@@ -27,7 +27,25 @@ class CMMLineManager
       ObjectSetInteger(0, name, OBJPROP_SELECTED, true);
       ObjectSetInteger(0, name, OBJPROP_HIDDEN, true);
       ObjectSetInteger(0, name, OBJPROP_BACK, false);
+      ObjectSetInteger(0, name, OBJPROP_ZORDER, 10);
       return true;
+   }
+   void SetDescription(const string name,
+                       const string description)
+   {
+      if (ObjectFind(0, name) < 0)
+      {
+         return;
+      }
+      //--------------------------------------------------------------
+      // OBJPROP_TEXT is the line description.
+      //--------------------------------------------------------------
+      ObjectSetString(0, name, OBJPROP_TEXT, description);
+      //--------------------------------------------------------------
+      // Tooltip as well, so the information is available when
+      // hovering the line.
+      //--------------------------------------------------------------
+      ObjectSetString(0, name, OBJPROP_TOOLTIP, description);
    }
 
  public:
@@ -58,6 +76,58 @@ class CMMLineManager
    bool CreateEntry(const double price)
    {
       return CreateLine(MMEA_ENTRY_LINE, price, InpEntryColor);
+   }
+   void UpdateSLDescription(const double referencePrice)
+   {
+      if (!HasSL())
+         return;
+      double sl = SL();
+      double point = SymbolInfoDouble(_Symbol, SYMBOL_POINT);
+      if (point <= 0.0)
+         return;
+      double distance = MathAbs(sl - referencePrice) / point;
+      string text = "    SL: " + DoubleToString(distance, 1) + " pts";
+      SetDescription(MMEA_SL_LINE, text);
+   }
+   void UpdateEntryDescription(const double currentPrice)
+   {
+      if (!HasEntry())
+         return;
+      double entry = Entry();
+      double point = SymbolInfoDouble(_Symbol, SYMBOL_POINT);
+      if (point <= 0.0)
+         return;
+      double distance = (entry - currentPrice) / point;
+      string sign = distance >= 0.0 ? "+" : "";
+      string text = "    Entry: " + sign + DoubleToString(distance, 1) + " pts";
+      SetDescription(MMEA_ENTRY_LINE, text);
+   }
+   void UpdateDescriptions(const double currentPrice)
+   {
+      //--------------------------------------------------------------
+      // Entry is always measured from current price.
+      //--------------------------------------------------------------
+      if (HasEntry())
+      {
+         UpdateEntryDescription(currentPrice);
+      }
+      //--------------------------------------------------------------
+      // SL:
+      //
+      // Entry exists -> measure SL from Entry.
+      //
+      // No Entry -> measure SL from current price.
+      //--------------------------------------------------------------
+      double reference = currentPrice;
+      if (HasEntry())
+      {
+         reference = Entry();
+      }
+      if (HasSL())
+      {
+         UpdateSLDescription(reference);
+      }
+      ChartRedraw(0);
    }
    void DeleteSL()
    {

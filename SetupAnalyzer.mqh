@@ -53,7 +53,7 @@ class CMMSetupAnalyzer
       setup.RiskMoney = m_risk.RiskMoney();
       setup.SpreadPoints = m_price.SpreadPoints();
       //--------------------------------------------------------------
-      // SL
+      // SL required
       //--------------------------------------------------------------
       if (!setup.HasSL)
       {
@@ -88,7 +88,7 @@ class CMMSetupAnalyzer
             return false;
          }
          //-----------------------------------------------------------
-         // Market BUY / SELL determined by SL.
+         // Determine BUY / SELL from SL.
          //-----------------------------------------------------------
          if (setup.SL < bid)
          {
@@ -128,9 +128,6 @@ class CMMSetupAnalyzer
          }
          double bid = m_price.Bid();
          double ask = m_price.Ask();
-         //-----------------------------------------------------------
-         // Determine LIMIT / STOP automatically.
-         //-----------------------------------------------------------
          if (setup.Direction == MMEA_DIRECTION_BUY)
          {
             if (setup.Entry > ask)
@@ -155,7 +152,7 @@ class CMMSetupAnalyzer
          }
       }
       //--------------------------------------------------------------
-      // Validate SL.
+      // Validate direction
       //--------------------------------------------------------------
       if (setup.Direction == MMEA_DIRECTION_BUY)
       {
@@ -174,7 +171,7 @@ class CMMSetupAnalyzer
          }
       }
       //--------------------------------------------------------------
-      // Risk distance
+      // Raw SL distance
       //--------------------------------------------------------------
       setup.RiskDistance = MathAbs(setup.Entry - setup.SL);
       if (setup.RiskDistance < m_price.Point())
@@ -183,7 +180,7 @@ class CMMSetupAnalyzer
          return false;
       }
       //--------------------------------------------------------------
-      // TP from R:R
+      // TP based on R:R
       //--------------------------------------------------------------
       if (setup.Direction == MMEA_DIRECTION_BUY)
       {
@@ -194,15 +191,15 @@ class CMMSetupAnalyzer
          setup.TP = m_price.Normalize(setup.Entry - setup.RiskDistance * m_tpRR);
       }
       //--------------------------------------------------------------
-      // Spread adjustment.
+      // Spread adjustment
       //
       // BUY:
-      //   SL further away
-      //   TP closer
+      //    SL further away
+      //    TP closer
       //
       // SELL:
-      //   SL further away
-      //   TP closer
+      //    SL further away
+      //    TP closer
       //--------------------------------------------------------------
       double spread = m_price.SpreadDistance();
       if (setup.Direction == MMEA_DIRECTION_BUY)
@@ -216,7 +213,7 @@ class CMMSetupAnalyzer
          setup.ActualTP = m_price.Normalize(setup.TP + spread);
       }
       //--------------------------------------------------------------
-      // Validate adjusted levels.
+      // Validate actual levels
       //--------------------------------------------------------------
       if (setup.Direction == MMEA_DIRECTION_BUY)
       {
@@ -245,10 +242,13 @@ class CMMSetupAnalyzer
          }
       }
       //--------------------------------------------------------------
-      // Lot size
+      // Calculate risk using the ACTUAL SL.
+      //
+      // This is important because this is the SL that will actually
+      // be sent to the broker.
       //--------------------------------------------------------------
-      ENUM_ORDER_TYPE direction = setup.Direction == MMEA_DIRECTION_BUY ? ORDER_TYPE_BUY : ORDER_TYPE_SELL;
-      setup.Lots = m_risk.CalculateLots(direction, setup.Entry, setup.ActualSL);
+      ENUM_ORDER_TYPE marketDirection = setup.Direction == MMEA_DIRECTION_BUY ? ORDER_TYPE_BUY : ORDER_TYPE_SELL;
+      setup.Lots = m_risk.CalculateLots(marketDirection, setup.Entry, setup.ActualSL);
       if (setup.Lots <= 0.0)
       {
          setup.Error = "Calculated lot size is below minimum.";
