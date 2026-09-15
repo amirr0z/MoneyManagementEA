@@ -27,8 +27,41 @@ class CMoneyManagementEA
    CMMTradeSetup m_setup;
    string m_status;
    bool m_initialized;
+   ulong m_lastExitAlertDeal;
 
  private:
+   //=================================================================
+   // Handle SL & TP Hit Sound
+   //=================================================================
+   void HandleTradeTransaction(const MqlTradeTransaction &trans)
+   {
+      if (!InpSLTPAlert)
+         return;
+      if (trans.type != TRADE_TRANSACTION_DEAL_ADD)
+         return;
+      ulong deal = trans.deal;
+      if (deal == 0 || deal == m_lastExitAlertDeal)
+         return;
+      if (!HistoryDealSelect(deal))
+         return;
+      if (HistoryDealGetString(deal, DEAL_SYMBOL) != _Symbol)
+         return;
+      ulong magic = (ulong)HistoryDealGetInteger(deal, DEAL_MAGIC);
+      if (magic != InpMagicNumber)
+         return;
+      ENUM_DEAL_ENTRY entry = (ENUM_DEAL_ENTRY)HistoryDealGetInteger(deal, DEAL_ENTRY);
+      if (entry != DEAL_ENTRY_OUT && entry != DEAL_ENTRY_OUT_BY)
+         return;
+      ENUM_DEAL_REASON reason = (ENUM_DEAL_REASON)HistoryDealGetInteger(deal, DEAL_REASON);
+      if (reason != DEAL_REASON_SL && reason != DEAL_REASON_TP)
+         return;
+      m_lastExitAlertDeal = deal;
+      string symbol = HistoryDealGetString(deal, DEAL_SYMBOL);
+      double volume = HistoryDealGetDouble(deal, DEAL_VOLUME);
+      if (reason == DEAL_REASON_SL || reason == DEAL_REASON_TP)
+         if (InpSLTPSound != "")
+            PlaySound(InpSLTPSound);
+   }
    //=================================================================
    // Read Risk %
    //=================================================================
@@ -220,6 +253,7 @@ class CMoneyManagementEA
    {
       m_status = "Initializing...";
       m_initialized = false;
+      m_lastExitAlertDeal = 0;
    }
    //=================================================================
    // Initialize
@@ -412,6 +446,11 @@ class CMoneyManagementEA
          ObjectSetInteger(0, sparam, OBJPROP_STATE, false);
       }
    }
+
+   void TradeTransaction(const MqlTradeTransaction &trans)
+   {
+      HandleTradeTransaction(trans);
+   }
 };
 //====================================================================
 // Global EA
@@ -452,5 +491,12 @@ void OnChartEvent(const int id,
                   const string &sparam)
 {
    g_ea.ChartEvent(id, lparam, dparam, sparam);
+}
+//--------------------------------------------------------------------
+void OnTradeTransaction(const MqlTradeTransaction &trans,
+                        const MqlTradeRequest &request,
+                        const MqlTradeResult &result)
+{
+   g_ea.TradeTransaction(trans);
 }
 //+------------------------------------------------------------------+

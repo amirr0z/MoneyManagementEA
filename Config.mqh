@@ -29,14 +29,27 @@ enum ENUM_MMEA_SETUP_DIRECTION
    MMEA_DIRECTION_SELL
 };
 //====================================================================
+// TP Spreade mode
+//====================================================================
+enum ENUM_MMEA_TP_SPREAD_MODE
+{
+   MMEA_TP_SPREAD_CLOSER = 0,
+   MMEA_TP_SPREAD_ADD = 1,
+   MMEA_TP_SPREAD_IGNORE = 2
+};
+//====================================================================
 // Inputs
 //====================================================================
 input group "========== Trading ==========";
 input ulong InpMagicNumber = 26090101;
 input int InpDeviationPoints = 20;
+input group "========== Exit Alerts ==========";
+input bool InpSLTPAlert = true;
+input string InpSLTPSound = "alert.wav";
 input group "========== Spread ==========";
 input ENUM_MMEA_SPREAD_MODE InpSpreadMode = MMEA_SPREAD_AUTO;
 input double InpManualSpreadPoints = 0.0;
+input ENUM_MMEA_TP_SPREAD_MODE InpTPSpreadMode = MMEA_TP_SPREAD_IGNORE;
 input group "========== Pending Orders ==========";
 input bool InpExecuteInstantIfEntryTooClose = true;
 input group "========== Lines ==========";

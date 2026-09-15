@@ -190,27 +190,55 @@ class CMMSetupAnalyzer
       {
          setup.TP = m_price.Normalize(setup.Entry - setup.RiskDistance * m_tpRR);
       }
+
       //--------------------------------------------------------------
       // Spread adjustment
       //
-      // BUY:
-      //    SL further away
-      //    TP closer
+      // SL behavior remains unchanged:
+      // BUY  -> SL further away
+      // SELL -> SL further away
       //
-      // SELL:
-      //    SL further away
-      //    TP closer
+      // TP behavior is configurable:
+      // CLOSER -> TP moves closer by spread
+      // ADD    -> TP moves farther away by spread
+      // IGNORE -> TP is not affected by spread
       //--------------------------------------------------------------
       double spread = m_price.SpreadDistance();
       if (setup.Direction == MMEA_DIRECTION_BUY)
       {
+         // SL: existing behavior
          setup.ActualSL = m_price.Normalize(setup.SL - spread);
-         setup.ActualTP = m_price.Normalize(setup.TP - spread);
+         // TP: configurable behavior
+         switch (InpTPSpreadMode)
+         {
+         case MMEA_TP_SPREAD_CLOSER:
+            setup.ActualTP = m_price.Normalize(setup.TP - spread);
+            break;
+         case MMEA_TP_SPREAD_ADD:
+            setup.ActualTP = m_price.Normalize(setup.TP + spread);
+            break;
+         case MMEA_TP_SPREAD_IGNORE:
+            setup.ActualTP = setup.TP;
+            break;
+         }
       }
       else
       {
+         // SL: existing behavior
          setup.ActualSL = m_price.Normalize(setup.SL + spread);
-         setup.ActualTP = m_price.Normalize(setup.TP + spread);
+         // TP: configurable behavior
+         switch (InpTPSpreadMode)
+         {
+         case MMEA_TP_SPREAD_CLOSER:
+            setup.ActualTP = m_price.Normalize(setup.TP + spread);
+            break;
+         case MMEA_TP_SPREAD_ADD:
+            setup.ActualTP = m_price.Normalize(setup.TP - spread);
+            break;
+         case MMEA_TP_SPREAD_IGNORE:
+            setup.ActualTP = setup.TP;
+            break;
+         }
       }
       //--------------------------------------------------------------
       // Validate actual levels
