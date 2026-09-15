@@ -45,7 +45,7 @@ input color InpEntryColor = clrDodgerBlue;
 input int InpLineWidth = 2;
 input ENUM_LINE_STYLE InpLineStyle = STYLE_SOLID;
 input group "========== Panel ==========";
-input ENUM_MMEA_PANEL_CORNER InpPanelCorner = MMEA_PANEL_UPPER_LEFT;
+input ENUM_MMEA_PANEL_CORNER InpPanelCorner = MMEA_PANEL_UPPER_RIGHT;
 input double InpUIScale = 1.0;
 input color InpPanelBackgroundColor = clrBlack;
 input color InpPanelBorderColor = clrDimGray;
