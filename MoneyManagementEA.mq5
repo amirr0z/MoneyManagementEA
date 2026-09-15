@@ -463,7 +463,6 @@ int OnInit()
 {
    Print("==========================================");
    Print("Money Management EA");
-   Print("Version 1.20");
    Print("==========================================");
    if (!g_ea.Initialize())
       return INIT_FAILED;
