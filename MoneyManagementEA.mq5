@@ -359,7 +359,10 @@ class CMoneyManagementEA
       //--------------------------------------------------------------
       if (id == CHARTEVENT_KEYDOWN)
       {
-         if (m_editFocused || dparam > 1.0)
+         if (m_editFocused || dparam > 1.0 ||
+             TerminalInfoInteger(TERMINAL_KEYSTATE_CONTROL) != 0 ||
+             TerminalInfoInteger(TERMINAL_KEYSTATE_SHIFT) != 0 ||
+             TerminalInfoInteger(TERMINAL_KEYSTATE_MENU) != 0)
             return;
 
          switch ((int)lparam)
