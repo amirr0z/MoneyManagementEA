@@ -64,19 +64,52 @@ class CMoneyManagementEA
             PlaySound(InpSLTPSound);
    }
    //=================================================================
-   // Read Risk %
+   // Risk value formatting
+   //=================================================================
+   string FormatRiskValue(const double value) const
+   {
+      int digits = 2;
+      if (m_risk.RiskType() == MMEA_RISK_LOTS)
+      {
+         double step = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_STEP);
+         digits = 0;
+         while (digits < 8 && MathAbs(step - NormalizeDouble(step, digits)) > 0.000000001)
+            digits++;
+      }
+      return DoubleToString(value, digits);
+   }
+   //=================================================================
+   // Read active risk value
    //=================================================================
    bool ReadRisk()
    {
-      string text = m_panel.GetEditValue(MMEA_RISK_EDIT);
-      double value = StringToDouble(text);
-      if (value <= 0.0 || value > 100.0)
+      double value = StringToDouble(m_panel.GetEditValue(MMEA_RISK_EDIT));
+      if (value <= 0.0)
       {
-         m_status = "Risk must be between 0 and 100.";
+         m_status = "Risk value must be greater than 0.";
          return false;
       }
-      m_risk.SetRiskPercent(value);
-      m_panel.SetEditValue(MMEA_RISK_EDIT, DoubleToString(value, 2));
+      if (m_risk.RiskType() == MMEA_RISK_PERCENT && value > 100.0)
+      {
+         m_status = "Risk percentage must not exceed 100.";
+         return false;
+      }
+      if (m_risk.RiskType() == MMEA_RISK_LOTS)
+      {
+         double minVolume = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MIN);
+         double maxVolume = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MAX);
+         if (value < minVolume || value > maxVolume)
+         {
+            m_status = "Lot size is outside symbol volume limits.";
+            return false;
+         }
+      }
+      if (!m_risk.SetRiskValue(value))
+      {
+         m_status = "Invalid value for selected risk mode.";
+         return false;
+      }
+      m_panel.SetEditValue(MMEA_RISK_EDIT, FormatRiskValue(m_risk.RiskValue()));
       return true;
    }
    //=================================================================
@@ -270,7 +303,8 @@ class CMoneyManagementEA
       //--------------------------------------------------------------
       // Defaults
       //--------------------------------------------------------------
-      m_risk.SetRiskPercent(0.5);
+      m_risk.SetRiskType(MMEA_RISK_PERCENT);
+      m_risk.SetRiskValue(0.5);
       m_analyzer.Initialize(m_lines, m_price, m_risk);
       m_analyzer.SetTPRR(1.0);
       //--------------------------------------------------------------
@@ -288,7 +322,7 @@ class CMoneyManagementEA
       //--------------------------------------------------------------
       // Panel
       //--------------------------------------------------------------
-      m_panel.Create(m_risk.RiskPercent(), m_analyzer.TPRR());
+      m_panel.Create(m_risk.RiskType(), m_risk.RiskValue(), m_analyzer.TPRR());
       //--------------------------------------------------------------
       // Timer
       //--------------------------------------------------------------
@@ -347,6 +381,16 @@ class CMoneyManagementEA
          m_editFocused = false;
          return;
       }
+      if (id == CHARTEVENT_OBJECT_CLICK && sparam == MMEA_RISK_LABEL)
+      {
+         m_editFocused = false;
+         m_risk.CycleRiskType();
+         m_panel.SetRiskType(m_risk.RiskType());
+         m_panel.SetEditValue(MMEA_RISK_EDIT, FormatRiskValue(m_risk.RiskValue()));
+         m_status = "Risk mode changed.";
+         RefreshSetup();
+         return;
+      }
       if (id == CHARTEVENT_OBJECT_CLICK &&
           (sparam == MMEA_RISK_EDIT || sparam == MMEA_RR_EDIT))
       {
@@ -359,7 +403,7 @@ class CMoneyManagementEA
       //--------------------------------------------------------------
       if (id == CHARTEVENT_KEYDOWN)
       {
-         if (m_editFocused || dparam > 1.0 ||
+         if (!InpEnableShortcuts || m_editFocused || dparam > 1.0 ||
              TerminalInfoInteger(TERMINAL_KEYSTATE_CONTROL) != 0 ||
              TerminalInfoInteger(TERMINAL_KEYSTATE_SHIFT) != 0 ||
              TerminalInfoInteger(TERMINAL_KEYSTATE_MENU) != 0)
