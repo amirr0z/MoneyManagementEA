@@ -194,8 +194,8 @@ class CMMPanel
       //--------------------------------------------------------------
       // Risk
       //--------------------------------------------------------------
-      CreateLabel(MMEA_RISK_LABEL, "Risk:", r1_x, r1_y + m_tiny_gap);
-      CreateEdit(MMEA_RISK_EDIT, DoubleToString(risk, 2), r2_x - m_mini_gap, r1_y, m_width_quarter, m_height_fifth);
+      CreateLabel(MMEA_RISK_LABEL, "Risk %", r1_x, r1_y + m_tiny_gap);
+      CreateEdit(MMEA_RISK_EDIT, DoubleToString(risk, 2), r2_x, r1_y, m_width_quarter, m_height_fifth);
       //--------------------------------------------------------------
       // TP R:R
       //--------------------------------------------------------------
