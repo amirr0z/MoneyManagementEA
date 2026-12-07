@@ -202,16 +202,16 @@ class CMMPanel
       //--------------------------------------------------------------
       // Buttons
       //--------------------------------------------------------------
-      CreateButton(MMEA_SL_BUTTON, "SL", r1_x, r2_y, m_width_quarter, m_height_fifth);
-      CreateButton(MMEA_ENTRY_BUTTON, "ENT", r2_x, r2_y, m_width_quarter, m_height_fifth);
+      CreateButton(MMEA_SL_BUTTON, "SL [S]", r1_x, r2_y, m_width_quarter, m_height_fifth);
+      CreateButton(MMEA_ENTRY_BUTTON, "ENT [E]", r2_x, r2_y, m_width_quarter, m_height_fifth);
       CreateButton(MMEA_EXECUTE_BUTTON, "WAITING", r3_x, r2_y, m_width_half, m_height_fifth);
       //--------------------------------------------------------------
       // Management
       //--------------------------------------------------------------
-      CreateButton(MMEA_CLEAN_BUTTON, "CLR", r1_x, r3_y, m_width_quarter, m_height_fifth);
-      CreateButton(MMEA_CLOSE_PEND_BUTTON, "DEL", r2_x, r3_y, m_width_quarter, m_height_fifth);
-      CreateButton(MMEA_CLOSE_POS_BUTTON, "CLS", r3_x, r3_y, m_width_quarter, m_height_fifth);
-      CreateButton(MMEA_CLOSE_HALF_POS_BUTTON, "HLF", r4_x, r3_y, m_width_quarter, m_height_fifth);
+      CreateButton(MMEA_CLEAN_BUTTON, "CLR [C]", r1_x, r3_y, m_width_quarter, m_height_fifth);
+      CreateButton(MMEA_CLOSE_PEND_BUTTON, "DEL [D]", r2_x, r3_y, m_width_quarter, m_height_fifth);
+      CreateButton(MMEA_CLOSE_POS_BUTTON, "CLS [Q]", r3_x, r3_y, m_width_quarter, m_height_fifth);
+      CreateButton(MMEA_CLOSE_HALF_POS_BUTTON, "HLF [H]", r4_x, r3_y, m_width_quarter, m_height_fifth);
       //--------------------------------------------------------------
       // Information
       //--------------------------------------------------------------
@@ -313,7 +313,7 @@ class CMMPanel
          executeText = "WAITING";
          break;
       }
-      SetExecuteText(executeText);
+      SetExecuteText(executeText + " [X]");
       //--------------------------------------------------------------
       // Status
       //--------------------------------------------------------------
