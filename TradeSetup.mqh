@@ -16,6 +16,8 @@ class CMMTradeSetup
    double ActualSL;
    double ActualTP;
    double Lots;
+   ENUM_MMEA_RISK_TYPE RiskType;
+   double RiskValue;
    double RiskPercent;
    double RiskMoney;
    double RiskDistance;
@@ -38,6 +40,8 @@ class CMMTradeSetup
       ActualSL = 0.0;
       ActualTP = 0.0;
       Lots = 0.0;
+      RiskType = MMEA_RISK_PERCENT;
+      RiskValue = 0.0;
       RiskPercent = 0.0;
       RiskMoney = 0.0;
       RiskDistance = 0.0;
