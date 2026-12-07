@@ -171,7 +171,7 @@ class CMMPanel
       r4_y = r3_y + m_gap + m_height_fifth;
       r5_y = r4_y + 2 * m_tiny_gap + m_height_fifth;
    }
-   void Create(const double risk, const double rr)
+   void Create(const ENUM_MMEA_RISK_TYPE riskType, const double risk, const double rr)
    {
       Destroy();
       if (InpPanelCorner == MMEA_PANEL_UPPER_RIGHT || InpPanelCorner == MMEA_PANEL_LOWER_RIGHT)
@@ -194,7 +194,10 @@ class CMMPanel
       //--------------------------------------------------------------
       // Risk
       //--------------------------------------------------------------
-      CreateLabel(MMEA_RISK_LABEL, "Risk %", r1_x, r1_y + m_tiny_gap);
+      CreateLabel(MMEA_RISK_LABEL, riskType == MMEA_RISK_LOTS ? "Risk L" : (riskType == MMEA_RISK_AMOUNT ? "Risk $" : "Risk %"), r1_x, r1_y + m_tiny_gap);
+      ObjectSetInteger(0, MMEA_RISK_LABEL, OBJPROP_SELECTABLE, true);
+      ObjectSetInteger(0, MMEA_RISK_LABEL, OBJPROP_ZORDER, 101);
+      ObjectSetString(0, MMEA_RISK_LABEL, OBJPROP_TOOLTIP, "Click to change risk mode");
       CreateEdit(MMEA_RISK_EDIT, DoubleToString(risk, 2), r2_x, r1_y, m_width_quarter, m_height_fifth);
       //--------------------------------------------------------------
       // TP R:R
@@ -204,16 +207,16 @@ class CMMPanel
       //--------------------------------------------------------------
       // Buttons
       //--------------------------------------------------------------
-      CreateButton(MMEA_SL_BUTTON, "SL", "SL [S]", r1_x, r2_y, m_width_quarter, m_height_fifth);
-      CreateButton(MMEA_ENTRY_BUTTON, "ENT", "ENT [E]", r2_x, r2_y, m_width_quarter, m_height_fifth);
-      CreateButton(MMEA_EXECUTE_BUTTON, "WAITING", "WAITING", r3_x, r2_y, m_width_half, m_height_fifth);
+      CreateButton(MMEA_SL_BUTTON, "SL", InpEnableShortcuts ? "SL [S]" : "SL", r1_x, r2_y, m_width_quarter, m_height_fifth);
+      CreateButton(MMEA_ENTRY_BUTTON, "ENT", InpEnableShortcuts ? "ENT [E]" : "ENT", r2_x, r2_y, m_width_quarter, m_height_fifth);
+      CreateButton(MMEA_EXECUTE_BUTTON, "WAITING", InpEnableShortcuts ? "WAITING [X]" : "WAITING", r3_x, r2_y, m_width_half, m_height_fifth);
       //--------------------------------------------------------------
       // Management
       //--------------------------------------------------------------
-      CreateButton(MMEA_CLEAN_BUTTON, "CLR", "CLR [C]", r1_x, r3_y, m_width_quarter, m_height_fifth);
-      CreateButton(MMEA_CLOSE_PEND_BUTTON, "DEL", "DEL [D]", r2_x, r3_y, m_width_quarter, m_height_fifth);
-      CreateButton(MMEA_CLOSE_POS_BUTTON, "CLS", "CLS [Q]", r3_x, r3_y, m_width_quarter, m_height_fifth);
-      CreateButton(MMEA_CLOSE_HALF_POS_BUTTON, "HLF", "HLF [H]", r4_x, r3_y, m_width_quarter, m_height_fifth);
+      CreateButton(MMEA_CLEAN_BUTTON, "CLR", InpEnableShortcuts ? "CLR [C]" : "CLR", r1_x, r3_y, m_width_quarter, m_height_fifth);
+      CreateButton(MMEA_CLOSE_PEND_BUTTON, "DEL", InpEnableShortcuts ? "DEL [D]" : "DEL", r2_x, r3_y, m_width_quarter, m_height_fifth);
+      CreateButton(MMEA_CLOSE_POS_BUTTON, "CLS", InpEnableShortcuts ? "CLS [Q]" : "CLS", r3_x, r3_y, m_width_quarter, m_height_fifth);
+      CreateButton(MMEA_CLOSE_HALF_POS_BUTTON, "HLF", InpEnableShortcuts ? "HLF [H]" : "HLF", r4_x, r3_y, m_width_quarter, m_height_fifth);
       //--------------------------------------------------------------
       // Information
       //--------------------------------------------------------------
@@ -225,6 +228,17 @@ class CMMPanel
       CreateSectionLine(MMEA_SECTION_LINE, 0, r5_y - m_tiny_gap, m_width, InpButtonBackgroundColor);
       CreateLabel(MMEA_TITLE, "MMEA", r4_x, r5_y, 8);
       CreateLabel(MMEA_STATUS_INFO, "Ready.", r1_x, r5_y, 8);
+      ChartRedraw(0);
+   }
+   //=================================================================
+   // Risk mode label
+   //=================================================================
+   void SetRiskType(const ENUM_MMEA_RISK_TYPE riskType)
+   {
+      if (ObjectFind(0, MMEA_RISK_LABEL) < 0)
+         return;
+      string label = riskType == MMEA_RISK_LOTS ? "Risk L" : (riskType == MMEA_RISK_AMOUNT ? "Risk $" : "Risk %");
+      ObjectSetString(0, MMEA_RISK_LABEL, OBJPROP_TEXT, label);
       ChartRedraw(0);
    }
    //=================================================================
@@ -252,7 +266,7 @@ class CMMPanel
          return;
       }
       ObjectSetString(0, MMEA_EXECUTE_BUTTON, OBJPROP_TEXT, text);
-      ObjectSetString(0, MMEA_EXECUTE_BUTTON, OBJPROP_TOOLTIP, text + " [X]");
+      ObjectSetString(0, MMEA_EXECUTE_BUTTON, OBJPROP_TOOLTIP, InpEnableShortcuts ? text + " [X]" : text);
    }
    //=================================================================
    // Generic info
