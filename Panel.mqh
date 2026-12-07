@@ -337,6 +337,7 @@ class CMMPanel
           MMEA_EXECUTE_BUTTON,
           MMEA_CLEAN_BUTTON,
           MMEA_CLOSE_POS_BUTTON,
+          MMEA_CLOSE_HALF_POS_BUTTON,
           MMEA_CLOSE_PEND_BUTTON,
           MMEA_LOTS_INFO,
           MMEA_SPREAD_INFO,
