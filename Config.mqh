@@ -1,7 +1,7 @@
 #ifndef __MMEA_CONFIG_MQH__
 #define __MMEA_CONFIG_MQH__
 //====================================================================
-// Spread mode
+// Risk calculation mode
 //====================================================================
 enum ENUM_MMEA_RISK_TYPE
 {
