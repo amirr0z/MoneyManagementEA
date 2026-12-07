@@ -27,6 +27,7 @@ class CMoneyManagementEA
    CMMTradeSetup m_setup;
    string m_status;
    bool m_initialized;
+   bool m_editFocused;
    ulong m_lastExitAlertDeal;
 
  private:
@@ -253,6 +254,7 @@ class CMoneyManagementEA
    {
       m_status = "Initializing...";
       m_initialized = false;
+      m_editFocused = false;
       m_lastExitAlertDeal = 0;
    }
    //=================================================================
@@ -338,6 +340,66 @@ class CMoneyManagementEA
                    const string &sparam)
    {
       //--------------------------------------------------------------
+      // Track edit focus so shortcuts never interfere with typing.
+      //--------------------------------------------------------------
+      if (id == CHARTEVENT_CLICK)
+      {
+         m_editFocused = false;
+         return;
+      }
+      if (id == CHARTEVENT_OBJECT_CLICK &&
+          (sparam == MMEA_RISK_EDIT || sparam == MMEA_RR_EDIT))
+      {
+         m_editFocused = true;
+         return;
+      }
+      //--------------------------------------------------------------
+      // Keyboard shortcuts (chart must have focus).
+      // dparam > 1 represents an auto-repeat while a key is held.
+      //--------------------------------------------------------------
+      if (id == CHARTEVENT_KEYDOWN)
+      {
+         if (m_editFocused || dparam > 1.0)
+            return;
+
+         switch ((int)lparam)
+         {
+         case 'S':
+            CreateSL();
+            return;
+         case 'E':
+            CreateEntry();
+            return;
+         case 'X':
+            Execute();
+            return;
+         case 'C':
+            m_lines.DeleteTradingLines();
+            m_status = "Trading lines cleaned.";
+            RefreshSetup();
+            return;
+         case 'D':
+            m_orders.DeleteOurPendingOrders();
+            m_status = "Our pending orders deleted.";
+            RefreshSetup();
+            return;
+         case 'Q':
+            m_orders.CloseOurPositions();
+            m_status = "Our positions closed.";
+            RefreshSetup();
+            return;
+         case 'H':
+         {
+            string message;
+            m_orders.CloseHalfOurPositions(message);
+            m_status = message;
+            RefreshSetup();
+            return;
+         }
+         }
+         return;
+      }
+      //--------------------------------------------------------------
       // Line moved
       //--------------------------------------------------------------
       if (id == CHARTEVENT_OBJECT_DRAG || id == CHARTEVENT_OBJECT_CHANGE)
@@ -366,6 +428,7 @@ class CMoneyManagementEA
       //--------------------------------------------------------------
       if (id == CHARTEVENT_OBJECT_ENDEDIT)
       {
+         m_editFocused = false;
          if (sparam == MMEA_RISK_EDIT)
          {
             if (ReadRisk())
@@ -390,6 +453,7 @@ class CMoneyManagementEA
       //--------------------------------------------------------------
       if (id != CHARTEVENT_OBJECT_CLICK)
          return;
+      m_editFocused = false;
       //--------------------------------------------------------------
       // SL
       //--------------------------------------------------------------
