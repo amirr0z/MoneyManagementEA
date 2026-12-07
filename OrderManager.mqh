@@ -174,6 +174,111 @@ class CMMOrderManager
          }
       }
    }
+   //=================================================================
+   // Close half of each owned position
+   //=================================================================
+   bool CloseHalfOurPositions(string &message)
+   {
+      m_trade.SetExpertMagicNumber(m_magic);
+
+      int found = 0;
+      int closed = 0;
+      int failed = 0;
+      string lastError = "";
+
+      double minVolume = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MIN);
+      double volumeStep = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_STEP);
+      if (minVolume <= 0.0 || volumeStep <= 0.0)
+      {
+         message = "Half close failed: invalid symbol volume settings.";
+         return false;
+      }
+
+      int volumeDigits = 0;
+      while (volumeDigits < 8 &&
+             MathAbs(volumeStep - NormalizeDouble(volumeStep, volumeDigits)) > 0.000000001)
+      {
+         volumeDigits++;
+      }
+
+      ENUM_ACCOUNT_MARGIN_MODE marginMode =
+         (ENUM_ACCOUNT_MARGIN_MODE)AccountInfoInteger(ACCOUNT_MARGIN_MODE);
+
+      for (int i = PositionsTotal() - 1; i >= 0; i--)
+      {
+         ulong ticket = PositionGetTicket(i);
+         if (ticket == 0 || !IsOurPosition(ticket))
+            continue;
+
+         found++;
+         double positionVolume = PositionGetDouble(POSITION_VOLUME);
+         ENUM_POSITION_TYPE positionType =
+            (ENUM_POSITION_TYPE)PositionGetInteger(POSITION_TYPE);
+
+         // Round down to the broker's volume step so we never close
+         // more than half of the current position.
+         double closeVolume =
+            MathFloor((positionVolume * 0.5) / volumeStep + 1e-10) * volumeStep;
+         closeVolume = NormalizeDouble(closeVolume, volumeDigits);
+         double remainingVolume =
+            NormalizeDouble(positionVolume - closeVolume, volumeDigits);
+
+         // Keep both the closing deal and the remaining position valid.
+         if (closeVolume < minVolume || remainingVolume < minVolume)
+         {
+            failed++;
+            lastError = "Position volume is too small for a valid half close (ticket " +
+                        (string)ticket + ").";
+            continue;
+         }
+
+         bool requestSent = false;
+         if (marginMode == ACCOUNT_MARGIN_MODE_RETAIL_HEDGING)
+         {
+            requestSent = m_trade.PositionClosePartial(ticket, closeVolume);
+         }
+         else
+         {
+            // Netting accounts reduce a position with an opposite deal.
+            if (positionType == POSITION_TYPE_BUY)
+               requestSent = m_trade.Sell(closeVolume, _Symbol, 0.0, 0.0, 0.0, "MMEA half close");
+            else
+               requestSent = m_trade.Buy(closeVolume, _Symbol, 0.0, 0.0, 0.0, "MMEA half close");
+         }
+
+         uint retcode = m_trade.ResultRetcode();
+         if (requestSent &&
+             (retcode == TRADE_RETCODE_DONE || retcode == TRADE_RETCODE_DONE_PARTIAL))
+         {
+            closed++;
+         }
+         else
+         {
+            failed++;
+            lastError = "Ticket " + (string)ticket + ": " +
+                        m_trade.ResultRetcodeDescription();
+            Print("MMEA: half close failed for position ", ticket, " : ",
+                  m_trade.ResultRetcodeDescription());
+         }
+      }
+
+      if (found == 0)
+      {
+         message = "No matching open positions to partially close.";
+         return false;
+      }
+
+      if (failed == 0)
+      {
+         message = "Half close completed: " + IntegerToString(closed) +
+                   " position(s) partially closed.";
+         return closed > 0;
+      }
+
+      message = "Half close: " + IntegerToString(closed) + " succeeded, " +
+                IntegerToString(failed) + " failed. " + lastError;
+      return closed > 0;
+   }
    void DeleteOurPendingOrders()
    {
       m_trade.SetExpertMagicNumber(m_magic);
