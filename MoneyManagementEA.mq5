@@ -322,7 +322,7 @@ class CMoneyManagementEA
       //--------------------------------------------------------------
       // Panel
       //--------------------------------------------------------------
-      m_panel.Create(m_risk.RiskType(), m_risk.RiskValue(), m_analyzer.TPRR());
+      m_panel.Create(m_risk.RiskType(), FormatRiskValue(m_risk.RiskValue()), m_analyzer.TPRR());
       //--------------------------------------------------------------
       // Timer
       //--------------------------------------------------------------
