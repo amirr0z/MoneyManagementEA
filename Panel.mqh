@@ -95,6 +95,7 @@ class CMMPanel
    }
    void CreateButton(const string name,
                      const string text,
+                     const string tooltip,
                      const int x,
                      const int y,
                      const int width,
@@ -105,6 +106,7 @@ class CMMPanel
       ObjectSetInteger(0, name, OBJPROP_XSIZE, Scale(width));
       ObjectSetInteger(0, name, OBJPROP_YSIZE, Scale(height));
       ObjectSetString(0, name, OBJPROP_TEXT, text);
+      ObjectSetString(0, name, OBJPROP_TOOLTIP, tooltip);
       ObjectSetInteger(0, name, OBJPROP_COLOR, InpButtonTextColor);
       ObjectSetInteger(0, name, OBJPROP_BGCOLOR, InpButtonBackgroundColor);
       ObjectSetInteger(0, name, OBJPROP_BORDER_COLOR, InpPanelBorderColor);
@@ -202,16 +204,16 @@ class CMMPanel
       //--------------------------------------------------------------
       // Buttons
       //--------------------------------------------------------------
-      CreateButton(MMEA_SL_BUTTON, "SL [S]", r1_x, r2_y, m_width_quarter, m_height_fifth);
-      CreateButton(MMEA_ENTRY_BUTTON, "ENT [E]", r2_x, r2_y, m_width_quarter, m_height_fifth);
-      CreateButton(MMEA_EXECUTE_BUTTON, "WAITING", r3_x, r2_y, m_width_half, m_height_fifth);
+      CreateButton(MMEA_SL_BUTTON, "SL", "SL [S]", r1_x, r2_y, m_width_quarter, m_height_fifth);
+      CreateButton(MMEA_ENTRY_BUTTON, "ENT", "ENT [E]", r2_x, r2_y, m_width_quarter, m_height_fifth);
+      CreateButton(MMEA_EXECUTE_BUTTON, "WAITING", "WAITING", r3_x, r2_y, m_width_half, m_height_fifth);
       //--------------------------------------------------------------
       // Management
       //--------------------------------------------------------------
-      CreateButton(MMEA_CLEAN_BUTTON, "CLR [C]", r1_x, r3_y, m_width_quarter, m_height_fifth);
-      CreateButton(MMEA_CLOSE_PEND_BUTTON, "DEL [D]", r2_x, r3_y, m_width_quarter, m_height_fifth);
-      CreateButton(MMEA_CLOSE_POS_BUTTON, "CLS [Q]", r3_x, r3_y, m_width_quarter, m_height_fifth);
-      CreateButton(MMEA_CLOSE_HALF_POS_BUTTON, "HLF [H]", r4_x, r3_y, m_width_quarter, m_height_fifth);
+      CreateButton(MMEA_CLEAN_BUTTON, "CLR", "CLR [C]", r1_x, r3_y, m_width_quarter, m_height_fifth);
+      CreateButton(MMEA_CLOSE_PEND_BUTTON, "DEL", "DEL [D]", r2_x, r3_y, m_width_quarter, m_height_fifth);
+      CreateButton(MMEA_CLOSE_POS_BUTTON, "CLS", "CLS [Q]", r3_x, r3_y, m_width_quarter, m_height_fifth);
+      CreateButton(MMEA_CLOSE_HALF_POS_BUTTON, "HLF", "HLF [H]", r4_x, r3_y, m_width_quarter, m_height_fifth);
       //--------------------------------------------------------------
       // Information
       //--------------------------------------------------------------
@@ -250,6 +252,7 @@ class CMMPanel
          return;
       }
       ObjectSetString(0, MMEA_EXECUTE_BUTTON, OBJPROP_TEXT, text);
+      ObjectSetString(0, MMEA_EXECUTE_BUTTON, OBJPROP_TOOLTIP, text + " [X]");
    }
    //=================================================================
    // Generic info
@@ -313,7 +316,7 @@ class CMMPanel
          executeText = "WAITING";
          break;
       }
-      SetExecuteText(executeText + " [X]");
+      SetExecuteText(executeText);
       //--------------------------------------------------------------
       // Status
       //--------------------------------------------------------------
