@@ -210,7 +210,8 @@ class CMMPanel
       //--------------------------------------------------------------
       CreateButton(MMEA_CLEAN_BUTTON, "CLR", r1_x, r3_y, m_width_quarter, m_height_fifth);
       CreateButton(MMEA_CLOSE_PEND_BUTTON, "DEL", r2_x, r3_y, m_width_quarter, m_height_fifth);
-      CreateButton(MMEA_CLOSE_POS_BUTTON, "CLOSE", r3_x, r3_y, m_width_half, m_height_fifth);
+      CreateButton(MMEA_CLOSE_POS_BUTTON, "CLS", r3_x, r3_y, m_width_quarter, m_height_fifth);
+      CreateButton(MMEA_CLOSE_HALF_POS_BUTTON, "HLF", r4_x, r3_y, m_width_quarter, m_height_fifth);
       //--------------------------------------------------------------
       // Information
       //--------------------------------------------------------------
