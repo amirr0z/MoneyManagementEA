@@ -49,8 +49,9 @@ class CMMSetupAnalyzer
       }
       setup.HasSL = m_lines.HasSL();
       setup.HasEntry = m_lines.HasEntry();
-      setup.RiskPercent = m_risk.RiskPercent();
-      setup.RiskMoney = m_risk.RiskMoney();
+      setup.RiskType = m_risk.RiskType();
+      setup.RiskValue = m_risk.RiskValue();
+      setup.RiskPercent = setup.RiskType == MMEA_RISK_PERCENT ? setup.RiskValue : 0.0;
       setup.SpreadPoints = m_price.SpreadPoints();
       //--------------------------------------------------------------
       // SL required
@@ -280,6 +281,12 @@ class CMMSetupAnalyzer
       if (setup.Lots <= 0.0)
       {
          setup.Error = "Calculated lot size is below minimum.";
+         return false;
+      }
+      setup.RiskMoney = m_risk.CalculateRiskMoney(marketDirection, setup.Entry, setup.ActualSL, setup.Lots);
+      if (setup.RiskMoney <= 0.0)
+      {
+         setup.Error = "Unable to calculate monetary risk.";
          return false;
       }
       setup.Valid = true;
