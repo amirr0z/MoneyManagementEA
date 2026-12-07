@@ -171,7 +171,7 @@ class CMMPanel
       r4_y = r3_y + m_gap + m_height_fifth;
       r5_y = r4_y + 2 * m_tiny_gap + m_height_fifth;
    }
-   void Create(const ENUM_MMEA_RISK_TYPE riskType, const double risk, const double rr)
+   void Create(const ENUM_MMEA_RISK_TYPE riskType, const string risk, const double rr)
    {
       Destroy();
       if (InpPanelCorner == MMEA_PANEL_UPPER_RIGHT || InpPanelCorner == MMEA_PANEL_LOWER_RIGHT)
@@ -197,8 +197,8 @@ class CMMPanel
       CreateLabel(MMEA_RISK_LABEL, riskType == MMEA_RISK_LOTS ? "Risk L" : (riskType == MMEA_RISK_AMOUNT ? "Risk $" : "Risk %"), r1_x, r1_y + m_tiny_gap);
       ObjectSetInteger(0, MMEA_RISK_LABEL, OBJPROP_SELECTABLE, true);
       ObjectSetInteger(0, MMEA_RISK_LABEL, OBJPROP_ZORDER, 101);
-      ObjectSetString(0, MMEA_RISK_LABEL, OBJPROP_TOOLTIP, "Click to change risk mode");
-      CreateEdit(MMEA_RISK_EDIT, DoubleToString(risk, 2), r2_x, r1_y, m_width_quarter, m_height_fifth);
+      ObjectSetString(0, MMEA_RISK_LABEL, OBJPROP_TOOLTIP, "Click to cycle risk mode. Amount uses account currency.");
+      CreateEdit(MMEA_RISK_EDIT, risk, r2_x, r1_y, m_width_quarter, m_height_fifth);
       //--------------------------------------------------------------
       // TP R:R
       //--------------------------------------------------------------
