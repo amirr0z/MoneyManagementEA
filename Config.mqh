@@ -3,6 +3,15 @@
 //====================================================================
 // Spread mode
 //====================================================================
+enum ENUM_MMEA_RISK_TYPE
+{
+   MMEA_RISK_LOTS = 0,
+   MMEA_RISK_AMOUNT = 1,
+   MMEA_RISK_PERCENT = 2
+};
+//====================================================================
+// Spread mode
+//====================================================================
 enum ENUM_MMEA_SPREAD_MODE
 {
    MMEA_SPREAD_IGNORE = 0,
@@ -43,6 +52,8 @@ enum ENUM_MMEA_TP_SPREAD_MODE
 input group "========== Trading ==========";
 input ulong InpMagicNumber = 26090101;
 input int InpDeviationPoints = 20;
+input group "========== Keyboard ==========";
+input bool InpEnableShortcuts = true;
 input group "========== Exit Alerts ==========";
 input bool InpSLTPAlert = true;
 input string InpSLTPSound = "alert.wav";
