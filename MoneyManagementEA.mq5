@@ -430,6 +430,16 @@ class CMoneyManagementEA
          RefreshSetup();
       }
       //--------------------------------------------------------------
+      // CLOSE HALF POSITIONS
+      //--------------------------------------------------------------
+      else if (sparam == MMEA_CLOSE_HALF_POS_BUTTON)
+      {
+         string message;
+         m_orders.CloseHalfOurPositions(message);
+         m_status = message;
+         RefreshSetup();
+      }
+      //--------------------------------------------------------------
       // DELETE PENDING
       //--------------------------------------------------------------
       else if (sparam == MMEA_CLOSE_PEND_BUTTON)
