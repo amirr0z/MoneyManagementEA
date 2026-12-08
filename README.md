@@ -156,8 +156,8 @@ Shortcuts are enabled by default. They work when the chart has focus and an inpu
 | **Shift + X** | Execute the currently prepared setup. |
 | **C** | Clear the SL and Entry lines. |
 | **D** | Delete matching pending orders. |
-| **Ctrl + Q** | Close matching open positions. |
-| **Ctrl + Shift + H** | Partially close matching positions (approximately half). |
+| **Shift + Q** | Close matching open positions. |
+| **Ctrl + Shift + Q** | Partially close matching positions (approximately half). |
 
 If shortcuts are disabled through **InpEnableShortcuts**, these keys do nothing; the on-panel buttons remain available.
 
