@@ -447,16 +447,13 @@ class CMoneyManagementEA
             }
             return;
          case 'Q':
-            if (controlPressed && !shiftPressed)
+            if (shiftPressed && !controlPressed)
             {
                m_orders.CloseOurPositions();
                m_status = "Our positions closed.";
                RefreshSetup();
             }
-            return;
-         case 'H':
-         {
-            if (controlPressed && shiftPressed)
+            else if (shiftPressed && controlPressed)
             {
                string message;
                m_orders.CloseHalfOurPositions(message);
@@ -464,7 +461,6 @@ class CMoneyManagementEA
                RefreshSetup();
             }
             return;
-         }
          }
          return;
       }
