@@ -86,11 +86,13 @@ class CMoneyManagementEA
       double value = StringToDouble(m_panel.GetEditValue(MMEA_RISK_EDIT));
       if (value <= 0.0)
       {
+         m_panel.SetEditValue(MMEA_RISK_EDIT, FormatRiskValue(m_risk.RiskValue()));
          m_status = "Risk value must be greater than 0.";
          return false;
       }
       if (m_risk.RiskType() == MMEA_RISK_PERCENT && value > 100.0)
       {
+         m_panel.SetEditValue(MMEA_RISK_EDIT, FormatRiskValue(m_risk.RiskValue()));
          m_status = "Risk percentage must not exceed 100.";
          return false;
       }
@@ -100,12 +102,14 @@ class CMoneyManagementEA
          double maxVolume = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MAX);
          if (value < minVolume || value > maxVolume)
          {
+            m_panel.SetEditValue(MMEA_RISK_EDIT, FormatRiskValue(m_risk.RiskValue()));
             m_status = "Lot size is outside symbol volume limits.";
             return false;
          }
       }
       if (!m_risk.SetRiskValue(value))
       {
+         m_panel.SetEditValue(MMEA_RISK_EDIT, FormatRiskValue(m_risk.RiskValue()));
          m_status = "Invalid value for selected risk mode.";
          return false;
       }
