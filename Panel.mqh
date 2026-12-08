@@ -207,14 +207,14 @@ class CMMPanel
       //--------------------------------------------------------------
       // Buttons
       //--------------------------------------------------------------
-      CreateButton(MMEA_SL_BUTTON, "SL", InpEnableShortcuts ? "SL [S]" : "SL", r1_x, r2_y, m_width_quarter, m_height_fifth);
-      CreateButton(MMEA_ENTRY_BUTTON, "ENT", InpEnableShortcuts ? "ENT [E]" : "ENT", r2_x, r2_y, m_width_quarter, m_height_fifth);
-      CreateButton(MMEA_EXECUTE_BUTTON, "WAITING", InpEnableShortcuts ? "Execute setup [Ctrl+X]" : "Execute setup", r3_x, r2_y, m_width_half, m_height_fifth);
+      CreateButton(MMEA_SL_BUTTON, "SL", InpEnableShortcuts ? "Create/remove Stop Loss [S]" : "Create/remove Stop Loss", r1_x, r2_y, m_width_quarter, m_height_fifth);
+      CreateButton(MMEA_ENTRY_BUTTON, "ENT", InpEnableShortcuts ? "Create/remove Entry [E]" : "Create/remove Entry", r2_x, r2_y, m_width_quarter, m_height_fifth);
+      CreateButton(MMEA_EXECUTE_BUTTON, "WAITING", InpEnableShortcuts ? "Execute prepared setup [Shift+X]" : "Execute prepared setup", r3_x, r2_y, m_width_half, m_height_fifth);
       //--------------------------------------------------------------
       // Management
       //--------------------------------------------------------------
-      CreateButton(MMEA_CLEAN_BUTTON, "CLR", InpEnableShortcuts ? "CLR [C]" : "CLR", r1_x, r3_y, m_width_quarter, m_height_fifth);
-      CreateButton(MMEA_CLOSE_PEND_BUTTON, "DEL", InpEnableShortcuts ? "DEL [D]" : "DEL", r2_x, r3_y, m_width_quarter, m_height_fifth);
+      CreateButton(MMEA_CLEAN_BUTTON, "CLR", InpEnableShortcuts ? "Clear SL and Entry lines [C]" : "Clear SL and Entry lines", r1_x, r3_y, m_width_quarter, m_height_fifth);
+      CreateButton(MMEA_CLOSE_PEND_BUTTON, "DEL", InpEnableShortcuts ? "Delete matching pending orders [D]" : "Delete matching pending orders", r2_x, r3_y, m_width_quarter, m_height_fifth);
       CreateButton(MMEA_CLOSE_POS_BUTTON, "CLS", InpEnableShortcuts ? "Close matching positions [Ctrl+Q]" : "Close matching positions", r3_x, r3_y, m_width_quarter, m_height_fifth);
       CreateButton(MMEA_CLOSE_HALF_POS_BUTTON, "HLF", InpEnableShortcuts ? "Close approximately half [Ctrl+Shift+H]" : "Close approximately half", r4_x, r3_y, m_width_quarter, m_height_fifth);
       //--------------------------------------------------------------
@@ -266,7 +266,7 @@ class CMMPanel
          return;
       }
       ObjectSetString(0, MMEA_EXECUTE_BUTTON, OBJPROP_TEXT, text);
-      ObjectSetString(0, MMEA_EXECUTE_BUTTON, OBJPROP_TOOLTIP, InpEnableShortcuts ? text + " [Ctrl+X]" : text);
+      ObjectSetString(0, MMEA_EXECUTE_BUTTON, OBJPROP_TOOLTIP, InpEnableShortcuts ? text + " [Shift+X]" : text);
    }
    //=================================================================
    // Generic info
