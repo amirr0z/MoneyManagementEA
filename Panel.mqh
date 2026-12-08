@@ -215,8 +215,8 @@ class CMMPanel
       //--------------------------------------------------------------
       CreateButton(MMEA_CLEAN_BUTTON, "CLR", InpEnableShortcuts ? "Clear SL and Entry lines [C]" : "Clear SL and Entry lines", r1_x, r3_y, m_width_quarter, m_height_fifth);
       CreateButton(MMEA_CLOSE_PEND_BUTTON, "DEL", InpEnableShortcuts ? "Delete matching pending orders [D]" : "Delete matching pending orders", r2_x, r3_y, m_width_quarter, m_height_fifth);
-      CreateButton(MMEA_CLOSE_POS_BUTTON, "CLS", InpEnableShortcuts ? "Close matching positions [Ctrl+Q]" : "Close matching positions", r3_x, r3_y, m_width_quarter, m_height_fifth);
-      CreateButton(MMEA_CLOSE_HALF_POS_BUTTON, "HLF", InpEnableShortcuts ? "Close approximately half [Ctrl+Shift+H]" : "Close approximately half", r4_x, r3_y, m_width_quarter, m_height_fifth);
+      CreateButton(MMEA_CLOSE_POS_BUTTON, "CLS", InpEnableShortcuts ? "Close matching positions [Shift+Q]" : "Close matching positions", r3_x, r3_y, m_width_quarter, m_height_fifth);
+      CreateButton(MMEA_CLOSE_HALF_POS_BUTTON, "HLF", InpEnableShortcuts ? "Close approximately half [Ctrl+Shift+Q]" : "Close approximately half", r4_x, r3_y, m_width_quarter, m_height_fifth);
       //--------------------------------------------------------------
       // Information
       //--------------------------------------------------------------
