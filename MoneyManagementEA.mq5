@@ -2,7 +2,7 @@
 //|                                      MoneyManagementEA.mq5        |
 //+------------------------------------------------------------------+
 #property strict
-#property version "2.0"
+#property version "3.0"
 #property description "Chart-based position sizing and trade execution tool with SL/Entry lines, risk controls, and position management."
 #property link "https://github.com/amirr0z/MoneyManagementEA#readme"
 #include "Config.mqh"

@@ -195,7 +195,6 @@ class CMMPanel
       // Risk
       //--------------------------------------------------------------
       CreateLabel(MMEA_RISK_LABEL, riskType == MMEA_RISK_LOTS ? "Risk L" : (riskType == MMEA_RISK_AMOUNT ? "Risk $" : "Risk %"), r1_x, r1_y + m_tiny_gap);
-      ObjectSetInteger(0, MMEA_RISK_LABEL, OBJPROP_SELECTABLE, true);
       ObjectSetInteger(0, MMEA_RISK_LABEL, OBJPROP_ZORDER, 101);
       ObjectSetString(0, MMEA_RISK_LABEL, OBJPROP_TOOLTIP, "Click to cycle risk mode. Amount uses account currency.");
       CreateEdit(MMEA_RISK_EDIT, risk, r2_x, r1_y, m_width_quarter, m_height_fifth);
