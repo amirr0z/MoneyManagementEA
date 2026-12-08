@@ -147,17 +147,17 @@ The selected spread is also used to move the actual Stop Loss farther from Entry
 
 ## Keyboard shortcuts
 
-Shortcuts are enabled by default. They work when the chart has focus and an input field is not being edited.
+Shortcuts are enabled by default. They work when the chart has focus and an input field is not being edited. The execution and position-closing actions require modifier keys to reduce accidental activation.
 
 | Key | Action |
 | --- | --- |
 | **S** | Create or remove the Stop Loss line. |
 | **E** | Create or remove the Entry line. |
-| **X** | Execute the currently prepared setup. |
+| **Ctrl + X** | Execute the currently prepared setup. |
 | **C** | Clear the SL and Entry lines. |
 | **D** | Delete matching pending orders. |
-| **Q** | Close matching open positions. |
-| **H** | Partially close matching positions (approximately half). |
+| **Ctrl + Q** | Close matching open positions. |
+| **Ctrl + Shift + H** | Partially close matching positions (approximately half). |
 
 If shortcuts are disabled through **InpEnableShortcuts**, these keys do nothing; the on-panel buttons remain available.
 
