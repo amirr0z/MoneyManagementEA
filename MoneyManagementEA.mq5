@@ -410,43 +410,59 @@ class CMoneyManagementEA
       if (id == CHARTEVENT_KEYDOWN)
       {
          if (!InpEnableShortcuts || m_editFocused || dparam > 1.0 ||
-             TerminalInfoInteger(TERMINAL_KEYSTATE_CONTROL) != 0 ||
-             TerminalInfoInteger(TERMINAL_KEYSTATE_SHIFT) != 0 ||
              TerminalInfoInteger(TERMINAL_KEYSTATE_MENU) != 0)
             return;
+
+         bool controlPressed = TerminalInfoInteger(TERMINAL_KEYSTATE_CONTROL) != 0;
+         bool shiftPressed = TerminalInfoInteger(TERMINAL_KEYSTATE_SHIFT) != 0;
 
          switch ((int)lparam)
          {
          case 'S':
-            CreateSL();
+            if (!controlPressed && !shiftPressed)
+               CreateSL();
             return;
          case 'E':
-            CreateEntry();
+            if (!controlPressed && !shiftPressed)
+               CreateEntry();
             return;
          case 'X':
-            Execute();
+            if (controlPressed && !shiftPressed)
+               Execute();
             return;
          case 'C':
-            m_lines.DeleteTradingLines();
-            m_status = "Trading lines cleaned.";
-            RefreshSetup();
+            if (!controlPressed && !shiftPressed)
+            {
+               m_lines.DeleteTradingLines();
+               m_status = "Trading lines cleaned.";
+               RefreshSetup();
+            }
             return;
          case 'D':
-            m_orders.DeleteOurPendingOrders();
-            m_status = "Our pending orders deleted.";
-            RefreshSetup();
+            if (!controlPressed && !shiftPressed)
+            {
+               m_orders.DeleteOurPendingOrders();
+               m_status = "Our pending orders deleted.";
+               RefreshSetup();
+            }
             return;
          case 'Q':
-            m_orders.CloseOurPositions();
-            m_status = "Our positions closed.";
-            RefreshSetup();
+            if (controlPressed && !shiftPressed)
+            {
+               m_orders.CloseOurPositions();
+               m_status = "Our positions closed.";
+               RefreshSetup();
+            }
             return;
          case 'H':
          {
-            string message;
-            m_orders.CloseHalfOurPositions(message);
-            m_status = message;
-            RefreshSetup();
+            if (controlPressed && shiftPressed)
+            {
+               string message;
+               m_orders.CloseHalfOurPositions(message);
+               m_status = message;
+               RefreshSetup();
+            }
             return;
          }
          }
