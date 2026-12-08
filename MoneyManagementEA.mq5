@@ -427,7 +427,7 @@ class CMoneyManagementEA
                CreateEntry();
             return;
          case 'X':
-            if (controlPressed && !shiftPressed)
+            if (shiftPressed && !controlPressed)
                Execute();
             return;
          case 'C':
