@@ -37,7 +37,7 @@ Keep the included files together. The EA uses the .mqh files in its own folder.
 | **R:R field** | Set the Take Profit risk-to-reward ratio. For example, **2.0** targets a reward distance twice the Stop Loss distance, before the configured TP spread adjustment. |
 | **SL** | Create a Stop Loss line if one does not exist. Drag it to the desired price. Click **SL** again to remove it. Removing the SL also removes the Entry line. |
 | **ENT** | Create an Entry line (an SL must exist first). Drag it to the desired price. Click **ENT** again to remove it and return to market-entry mode. |
-| **WAITING / BUY / SELL / BUY LIMIT / SELL LIMIT / BUY STOP / SELL STOP** | Shows the currently detected order type. Click it to execute the displayed setup. The button changes from WAITING when the setup is valid. |
+| **WAITING / BUY / SELL / BUY LIMIT / SELL LIMIT / BUY STOP / SELL STOP** | Shows the currently detected order type. Click it to attempt execution of the displayed setup. WAITING means the EA has not determined an order type; always check the status text and review the setup before executing. |
 | **CLR** | Remove the EA's SL and Entry lines from the chart. It does not close positions or delete pending orders. |
 | **DEL** | Delete pending orders belonging to this EA on the current chart symbol. |
 | **CLS** | Close open positions belonging to this EA on the current chart symbol. |
