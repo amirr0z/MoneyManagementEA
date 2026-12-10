@@ -30,9 +30,9 @@ jobs:
           $installer = Join-Path $env:RUNNER_TEMP "mt5setup.exe"
           Invoke-WebRequest -Uri "https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe" -OutFile $installer
 
-          Start-Process -FilePath $installer -ArgumentList "/auto", "/path:C:\\MT5" -Wait
+          Start-Process -FilePath $installer -ArgumentList "/auto", "/path:C:\MT5" -Wait
 
-          $metaEditor = "C:\\MT5\\metaeditor64.exe"
+          $metaEditor = "C:\MT5\metaeditor64.exe"
           $deadline = (Get-Date).AddMinutes(10)
           while (-not (Test-Path $metaEditor) -and (Get-Date) -lt $deadline) {
             Start-Sleep -Seconds 5
@@ -44,7 +44,7 @@ jobs:
 
           # MetaTrader stores MQL5 standard libraries in its terminal data folder,
           # which is not necessarily the installation directory.
-          $searchRoots = @("C:\\MT5", (Join-Path $env:APPDATA "MetaQuotes\\Terminal"))
+          $searchRoots = @("C:\MT5", (Join-Path $env:APPDATA "MetaQuotes\Terminal"))
           $tradeInclude = $null
           $deadline = (Get-Date).AddMinutes(5)
 
@@ -52,7 +52,7 @@ jobs:
             foreach ($root in $searchRoots) {
               if (Test-Path $root) {
                 $tradeInclude = Get-ChildItem -Path $root -Filter "Trade.mqh" -File -Recurse -ErrorAction SilentlyContinue |
-                  Where-Object { $_.FullName -match "[\\/]MQL5[\\/]Include[\\/]Trade[\\/]Trade\\.mqh$" } |
+                  Where-Object { $_.FullName -match "[\/]MQL5[\/]Include[\/]Trade[\/]Trade\.mqh$" } |
                   Select-Object -First 1
                 if ($tradeInclude) { break }
               }
@@ -72,11 +72,11 @@ jobs:
       - name: Compile MoneyManagementEA
         shell: pwsh
         run: |
-          $expertDir = Join-Path $env:MQL5_ROOT "Experts\\MoneyManagementEA"
+          $expertDir = Join-Path $env:MQL5_ROOT "Experts\MoneyManagementEA"
           New-Item -ItemType Directory -Force -Path $expertDir | Out-Null
 
-          Copy-Item "$env:GITHUB_WORKSPACE\\*.mq5" -Destination $expertDir -Force
-          Copy-Item "$env:GITHUB_WORKSPACE\\*.mqh" -Destination $expertDir -Force
+          Copy-Item "$env:GITHUB_WORKSPACE\*.mq5" -Destination $expertDir -Force
+          Copy-Item "$env:GITHUB_WORKSPACE\*.mqh" -Destination $expertDir -Force
 
           $source = Join-Path $expertDir "MoneyManagementEA.mq5"
           $output = Join-Path $expertDir "MoneyManagementEA.ex5"
@@ -102,7 +102,7 @@ jobs:
             throw "Compilation result was not found in the MetaEditor log."
           }
 
-          if ($resultLine.Value -notmatch "^Result:\\s*0 errors?,\\s*\\d+ warnings?") {
+          if ($resultLine.Value -notmatch "^Result:\s*0 errors?,\s*\d+ warnings?") {
             throw "Compilation failed: $($resultLine.Value)"
           }
 
@@ -110,7 +110,7 @@ jobs:
             throw "Compilation did not produce MoneyManagementEA.ex5."
           }
 
-          Copy-Item $output -Destination "$env:GITHUB_WORKSPACE\\MoneyManagementEA.ex5"
+          Copy-Item $output -Destination "$env:GITHUB_WORKSPACE\MoneyManagementEA.ex5"
 
       - name: Attach EX5 to GitHub Release
         shell: pwsh
@@ -118,4 +118,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
         run: |
-          gh release upload "$env:RELEASE_TAG" "$env:GITHUB_WORKSPACE\\MoneyManagementEA.ex5" --clobber
+          gh release upload "$env:RELEASE_TAG" "$env:GITHUB_WORKSPACE\MoneyManagementEA.ex5" --clobber
