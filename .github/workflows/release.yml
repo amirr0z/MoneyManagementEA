@@ -24,50 +24,59 @@ jobs:
         with:
           ref: ${{ inputs.release_tag || github.ref }}
 
-      - name: Install MetaTrader 5
+      - name: Install and initialize MetaTrader 5
         shell: pwsh
         run: |
+          $installDir = "C:\MT5"
           $installer = Join-Path $env:RUNNER_TEMP "mt5setup.exe"
+
           Invoke-WebRequest -Uri "https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe" -OutFile $installer
+          Start-Process -FilePath $installer -ArgumentList "/auto", "/path:$installDir" -Wait
 
-          Start-Process -FilePath $installer -ArgumentList "/auto", "/path:C:\MT5" -Wait
+          $terminal = Join-Path $installDir "terminal64.exe"
+          $metaEditor = Join-Path $installDir "metaeditor64.exe"
 
-          $metaEditor = "C:\MT5\metaeditor64.exe"
-          $deadline = (Get-Date).AddMinutes(10)
-          while (-not (Test-Path $metaEditor) -and (Get-Date) -lt $deadline) {
+          foreach ($requiredFile in @($terminal, $metaEditor)) {
+            $deadline = (Get-Date).AddMinutes(10)
+            while (-not (Test-Path $requiredFile) -and (Get-Date) -lt $deadline) {
+              Start-Sleep -Seconds 5
+            }
+            if (-not (Test-Path $requiredFile)) {
+              throw "MetaTrader installation is incomplete: missing $requiredFile"
+            }
+          }
+
+          # The silent installer places the executables but does not unpack the
+          # terminal's MQL5 data tree. First launch in portable mode initializes
+          # that tree directly under C:\MT5.
+          $tradeInclude = Join-Path $installDir "MQL5\Include\Trade\Trade.mqh"
+          $terminalProcess = Start-Process -FilePath $terminal -ArgumentList "/portable" -PassThru
+
+          $deadline = (Get-Date).AddMinutes(8)
+          while (-not (Test-Path $tradeInclude) -and (Get-Date) -lt $deadline) {
             Start-Sleep -Seconds 5
           }
 
-          if (-not (Test-Path $metaEditor)) {
-            throw "MetaEditor was not found after installing MetaTrader 5."
-          }
-
-          # MetaTrader stores MQL5 standard libraries in its terminal data folder,
-          # which is not necessarily the installation directory.
-          $searchRoots = @("C:\MT5", (Join-Path $env:APPDATA "MetaQuotes\Terminal"))
-          $tradeInclude = $null
-          $deadline = (Get-Date).AddMinutes(5)
-
-          while (-not $tradeInclude -and (Get-Date) -lt $deadline) {
-            foreach ($root in $searchRoots) {
-              if (Test-Path $root) {
-                $tradeInclude = Get-ChildItem -Path $root -Filter "Trade.mqh" -File -Recurse -ErrorAction SilentlyContinue |
-                  Where-Object { $_.FullName -match "[\\/]MQL5[\\/]Include[\\/]Trade[\\/]Trade\.mqh$" } |
-                  Select-Object -First 1
-                if ($tradeInclude) { break }
-              }
+          if (-not (Test-Path $tradeInclude)) {
+            $mql5Dir = Join-Path $installDir "MQL5"
+            if (Test-Path $mql5Dir) {
+              Write-Host "MQL5 directory contents:"
+              Get-ChildItem -Path $mql5Dir -Force | Format-Table FullName
+            } else {
+              Write-Host "The terminal did not create $mql5Dir"
             }
-            if (-not $tradeInclude) { Start-Sleep -Seconds 5 }
+            throw "MetaTrader first-launch initialization did not create MQL5\Include\Trade\Trade.mqh."
           }
 
-          if (-not $tradeInclude) {
-            throw "Could not locate MetaTrader's MQL5 standard library (Trade.mqh) in the installation or terminal data directory."
+          if (-not $terminalProcess.HasExited) {
+            Stop-Process -Id $terminalProcess.Id -Force -ErrorAction SilentlyContinue
           }
 
-          $mql5Root = $tradeInclude.Directory.Parent.Parent.FullName
-          "MQL5_ROOT=$mql5Root" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "MQL5_ROOT=$installDir\MQL5" | Out-File -FilePath $env:GITHUB_ENV -Append
           "METAEDITOR_PATH=$metaEditor" | Out-File -FilePath $env:GITHUB_ENV -Append
-          Write-Host "Using MQL5 data directory: $mql5Root"
+          Write-Host "MetaEditor: $metaEditor"
+          Write-Host "MQL5 data root: $installDir\MQL5"
+          Write-Host "Verified standard library: $tradeInclude"
 
       - name: Compile MoneyManagementEA
         shell: pwsh
@@ -87,7 +96,6 @@ jobs:
           }
 
           Remove-Item $output, $logFile -Force -ErrorAction SilentlyContinue
-
           Start-Process -FilePath $env:METAEDITOR_PATH -ArgumentList "/compile:$source", "/log" -Wait | Out-Null
 
           if (-not (Test-Path $logFile)) {
