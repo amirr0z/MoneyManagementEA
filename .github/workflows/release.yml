@@ -1,0 +1,95 @@
+name: Build and publish EX5
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Compile MetaTrader 5 EA
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out release source
+        uses: actions/checkout@v4
+
+      - name: Install MetaTrader 5
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP "mt5setup.exe"
+          Invoke-WebRequest -Uri "https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe" -OutFile $installer
+
+          # The installer may hand installation off to a child process, so
+          # wait for MetaEditor to appear instead of relying only on its exit code.
+          Start-Process -FilePath $installer -ArgumentList "/auto", "/path:C:\MT5" -Wait
+
+          $metaEditor = "C:\MT5\metaeditor64.exe"
+          $deadline = (Get-Date).AddMinutes(10)
+          while (-not (Test-Path $metaEditor) -and (Get-Date) -lt $deadline) {
+            Start-Sleep -Seconds 5
+          }
+
+          if (-not (Test-Path $metaEditor)) {
+            throw "MetaEditor was not found after installing MetaTrader 5."
+          }
+
+          $standardInclude = "C:\MT5\MQL5\Include\Trade\Trade.mqh"
+          $deadline = (Get-Date).AddMinutes(2)
+          while (-not (Test-Path $standardInclude) -and (Get-Date) -lt $deadline) {
+            Start-Sleep -Seconds 5
+          }
+
+          if (-not (Test-Path $standardInclude)) {
+            throw "MetaTrader 5 standard MQL5 include files were not installed."
+          }
+
+      - name: Compile MoneyManagementEA
+        shell: pwsh
+        run: |
+          $expertDir = "C:\MT5\MQL5\Experts\MoneyManagementEA"
+          New-Item -ItemType Directory -Force -Path $expertDir | Out-Null
+
+          Copy-Item "$env:GITHUB_WORKSPACE\*.mq5" -Destination $expertDir
+          Copy-Item "$env:GITHUB_WORKSPACE\*.mqh" -Destination $expertDir
+
+          $source = Join-Path $expertDir "MoneyManagementEA.mq5"
+          $output = Join-Path $expertDir "MoneyManagementEA.ex5"
+          $logFile = Join-Path $expertDir "MoneyManagementEA.log"
+          $metaEditor = "C:\MT5\metaeditor64.exe"
+
+          if (-not (Test-Path $source)) {
+            throw "MoneyManagementEA.mq5 was not found in the repository root."
+          }
+
+          Remove-Item $output, $logFile -Force -ErrorAction SilentlyContinue
+
+          $compile = Start-Process -FilePath $metaEditor -ArgumentList "/compile:$source", "/log" -Wait -PassThru
+          if ($compile.ExitCode -ne 0) {
+            Write-Host "MetaEditor exit code: $($compile.ExitCode)"
+          }
+
+          if (-not (Test-Path $logFile)) {
+            throw "MetaEditor did not produce a compilation log."
+          }
+
+          $log = Get-Content -Path $logFile -Raw
+          Write-Host $log
+
+          if ($log -match "\\b[1-9][0-9]*\\s+errors?\\b") {
+            throw "MetaEditor reported compilation errors."
+          }
+
+          if (-not (Test-Path $output)) {
+            throw "Compilation did not produce MoneyManagementEA.ex5."
+          }
+
+          Copy-Item $output -Destination "$env:GITHUB_WORKSPACE\MoneyManagementEA.ex5"
+
+      - name: Attach EX5 to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: MoneyManagementEA.ex5
+          fail_on_unmatched_files: true
