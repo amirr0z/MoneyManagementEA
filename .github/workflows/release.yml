@@ -52,7 +52,7 @@ jobs:
             foreach ($root in $searchRoots) {
               if (Test-Path $root) {
                 $tradeInclude = Get-ChildItem -Path $root -Filter "Trade.mqh" -File -Recurse -ErrorAction SilentlyContinue |
-                  Where-Object { $_.FullName -match "[\/]MQL5[\/]Include[\/]Trade[\/]Trade\.mqh$" } |
+                  Where-Object { $_.FullName -match "[\\/]MQL5[\\/]Include[\\/]Trade[\\/]Trade\.mqh$" } |
                   Select-Object -First 1
                 if ($tradeInclude) { break }
               }
