@@ -96,7 +96,9 @@ jobs:
           }
 
           Remove-Item $output, $logFile -Force -ErrorAction SilentlyContinue
-          Start-Process -FilePath $env:METAEDITOR_PATH -ArgumentList "/compile:$source", "/log" -Wait | Out-Null
+          # MetaEditor must use the same portable MQL5 data directory initialized above.
+# Without /portable it falls back to AppData and cannot see C:\MT5\MQL5\Include.
+$compilerProcess = Start-Process -FilePath $env:METAEDITOR_PATH -ArgumentList "/portable", "/compile:$source", "/log" -PassThru -Wait
 
           if (-not (Test-Path $logFile)) {
             throw "MetaEditor did not produce a compilation log."
@@ -104,6 +106,18 @@ jobs:
 
           $log = Get-Content -Path $logFile -Raw
           Write-Host $log
+
+          # Confirm that MetaEditor resolved the standard library from the same
+          # portable MQL5 root where the EA and its local headers were staged.
+          $expectedTradeInclude = Join-Path $env:MQL5_ROOT "Include\Trade\Trade.mqh"
+          $expectedIncludeLog = [regex]::Escape($expectedTradeInclude)
+          if ($log -notmatch "(?i)including\s+$expectedIncludeLog") {
+            throw "MetaEditor did not use the portable MQL5 standard library at $expectedTradeInclude. Check that /portable is applied to MetaEditor."
+          }
+
+          if ($compilerProcess.ExitCode -ne 0) {
+            throw "MetaEditor exited with code $($compilerProcess.ExitCode). See the compilation log above."
+          }
 
           $resultLine = [regex]::Matches($log, "(?m)^Result:.*$") | Select-Object -Last 1
           if (-not $resultLine) {
