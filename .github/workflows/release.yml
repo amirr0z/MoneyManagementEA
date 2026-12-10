@@ -96,7 +96,7 @@ jobs:
           }
 
           Remove-Item $output, $logFile -Force -ErrorAction SilentlyContinue
-                    # MetaEditor must use the same portable MQL5 data directory initialized above.
+          # MetaEditor must use the same portable MQL5 data directory initialized above.
           # Without /portable it falls back to AppData and cannot see C:\MT5\MQL5\Include.
           $compilerProcess = Start-Process -FilePath $env:METAEDITOR_PATH -ArgumentList "/portable", "/compile:$source", "/log" -PassThru -Wait
 
