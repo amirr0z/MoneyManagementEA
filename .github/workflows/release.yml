@@ -115,7 +115,6 @@ jobs:
             throw "MetaEditor did not use the portable MQL5 standard library at $expectedTradeInclude. Check that /portable is applied to MetaEditor."
           }
 
-
           $resultLine = [regex]::Matches($log, "(?m)^Result:.*$") | Select-Object -Last 1
           if (-not $resultLine) {
             throw "Compilation result was not found in the MetaEditor log."
