@@ -20,13 +20,23 @@ A chart-based trading assistant for MetaTrader 5. Create and adjust Stop Loss an
 
 ## Installation
 
-1. Download or clone this repository.
-2. Copy the EA source file and its accompanying **.mqh** files into the same folder under your MetaTrader 5 data directory, for example: **MQL5/Experts/MoneyManagementEA/**.
-3. Open **MoneyManagementEA.mq5** in MetaEditor and compile it with **F7**.
-4. In MetaTrader 5, find **MoneyManagementEA** in the Navigator and attach it to the chart you want to trade.
-5. Enable **Algo Trading** if you want the EA to send trade requests.
+### Install the compiled EA (recommended)
 
-Keep the included files together. The EA uses the .mqh files in its own folder.
+1. Open the [latest GitHub Release](https://github.com/amirr0z/MoneyManagementEA/releases/latest).
+2. Download **MoneyManagementEA.ex5** from the release assets.
+3. In MetaTrader 5, select **File → Open Data Folder**.
+4. Copy the downloaded file into **MQL5/Experts/** (or a subfolder such as **MQL5/Experts/MoneyManagementEA/**).
+5. In the Navigator, right-click **Expert Advisors** and choose **Refresh**, then attach **MoneyManagementEA** to your chart.
+6. Enable **Algo Trading** if you want the EA to send trade requests.
+
+### Compile from source
+
+1. Download or clone this repository.
+2. Copy **MoneyManagementEA.mq5** and all accompanying **.mqh** files into the same folder under **MQL5/Experts/MoneyManagementEA/**.
+3. Open **MoneyManagementEA.mq5** in MetaEditor and compile it with **F7**.
+4. In MetaTrader 5, refresh the Navigator and attach the EA to your chart.
+
+Keep the source files together. The EA uses the .mqh files in its own folder. Published GitHub Releases include an automatically compiled **.ex5** build.
 
 ## Using the chart panel
 
