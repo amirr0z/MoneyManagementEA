@@ -22,8 +22,6 @@ jobs:
           $installer = Join-Path $env:RUNNER_TEMP "mt5setup.exe"
           Invoke-WebRequest -Uri "https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe" -OutFile $installer
 
-          # The installer may hand installation off to a child process, so
-          # wait for MetaEditor to appear instead of relying only on its exit code.
           Start-Process -FilePath $installer -ArgumentList "/auto", "/path:C:\MT5" -Wait
 
           $metaEditor = "C:\MT5\metaeditor64.exe"
@@ -66,10 +64,7 @@ jobs:
 
           Remove-Item $output, $logFile -Force -ErrorAction SilentlyContinue
 
-          $compile = Start-Process -FilePath $metaEditor -ArgumentList "/compile:$source", "/log" -Wait -PassThru
-          if ($compile.ExitCode -ne 0) {
-            Write-Host "MetaEditor exit code: $($compile.ExitCode)"
-          }
+          Start-Process -FilePath $metaEditor -ArgumentList "/compile:$source", "/log" -Wait | Out-Null
 
           if (-not (Test-Path $logFile)) {
             throw "MetaEditor did not produce a compilation log."
@@ -78,8 +73,13 @@ jobs:
           $log = Get-Content -Path $logFile -Raw
           Write-Host $log
 
-          if ($log -match "\\b[1-9][0-9]*\\s+errors?\\b") {
-            throw "MetaEditor reported compilation errors."
+          $resultLine = [regex]::Matches($log, "(?m)^Result:.*$") | Select-Object -Last 1
+          if (-not $resultLine) {
+            throw "Compilation result was not found in the MetaEditor log."
+          }
+
+          if ($resultLine.Value -notmatch "^Result:\s*0 errors?,\s*\d+ warnings?") {
+            throw "Compilation failed: $($resultLine.Value)"
           }
 
           if (-not (Test-Path $output)) {
@@ -89,7 +89,8 @@ jobs:
           Copy-Item $output -Destination "$env:GITHUB_WORKSPACE\MoneyManagementEA.ex5"
 
       - name: Attach EX5 to GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          files: MoneyManagementEA.ex5
-          fail_on_unmatched_files: true
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "$env:GITHUB_REF_NAME" "$env:GITHUB_WORKSPACE\MoneyManagementEA.ex5" --clobber
